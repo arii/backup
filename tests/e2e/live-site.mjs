@@ -490,10 +490,12 @@ try {
   }
 
   // 2a-rm. Reduced motion: the needle jumps to the new zone instead of gliding. The glide
-  // (glideAngle) moves a few degrees per frame; a snap crosses the dial in one frame.
-  {
+  // (glideAngle) moves a few degrees per frame; a snap crosses the dial in one frame. A control
+  // run without the preference proves the same demo glides, so the threshold separates the two.
+  const needleStep = {};
+  for (const reduce of [true, false]) {
     const { page, errors } = await newPage(browser, { viewport: { width: 1280, height: 900 } });
-    await page.emulateMedia({ reducedMotion: "reduce" });
+    if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addInitScript(() => {
       const realNow = performance.now.bind(performance);
       const t0 = realNow();
@@ -520,11 +522,15 @@ try {
     await page.waitForFunction(() => document.getElementById("state-badge").textContent === "good posture", null, {
       timeout: 30000,
     });
-    const needle = await page.evaluate(() => window.__needle);
-    check("reduced motion: the gauge needle snaps to the new zone (no glide)", needle.maxStep >= 20, needle);
-    check("reduced motion needle: no page errors", errors.length === 0, errors);
+    needleStep[reduce ? "reduced" : "normal"] = (await page.evaluate(() => window.__needle)).maxStep;
+    check(`needle (${reduce ? "reduced motion" : "control"}): no page errors`, errors.length === 0, errors);
     await page.close();
   }
+  check(
+    "reduced motion: the gauge needle snaps to the new zone, the control run glides",
+    needleStep.reduced >= 40 && needleStep.normal < 20,
+    needleStep,
+  );
 
   // 2b. Breaks & prompts on an accelerated prompt clock.
   {
