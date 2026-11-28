@@ -1819,7 +1819,8 @@ function renderNeedle(view, held) {
   if (zoned) {
     // Glide to the target angle: a zone change sweeps across the dial instead of snapping.
     const now = performance.now();
-    shownAngle = glideAngle(shownAngle, view.angle, (now - shownAngleAt) / 1000);
+    // Reduced motion: the needle jumps to the target; the zone and label still change.
+    shownAngle = reducedMotion.matches ? view.angle : glideAngle(shownAngle, view.angle, (now - shownAngleAt) / 1000);
     shownAngleAt = now;
     rotor.setAttribute("transform", angleTransform(shownAngle));
   } else {

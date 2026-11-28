@@ -489,6 +489,43 @@ try {
     await page.close();
   }
 
+  // 2a-rm. Reduced motion: the needle jumps to the new zone instead of gliding. The glide
+  // (glideAngle) moves a few degrees per frame; a snap crosses the dial in one frame.
+  {
+    const { page, errors } = await newPage(browser, { viewport: { width: 1280, height: 900 } });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(() => {
+      const realNow = performance.now.bind(performance);
+      const t0 = realNow();
+      performance.now = () => t0 + (realNow() - t0) * 4;
+      window.__needle = { last: null, maxStep: 0 };
+      const tick = () => {
+        const m = /rotate\(([-\d.]+)/.exec(document.getElementById("needle-rotor")?.getAttribute("transform") ?? "");
+        if (m) {
+          const a = Number(m[1]);
+          if (window.__needle.last !== null)
+            window.__needle.maxStep = Math.max(window.__needle.maxStep, Math.abs(a - window.__needle.last));
+          window.__needle.last = a;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.goto(`${base}app/${bust}`);
+    await page.click("#start-demo");
+    await page.waitForSelector("#gauge:visible", { timeout: 20000 });
+    await page.waitForFunction(() => document.getElementById("state-badge").textContent === "sit up", null, {
+      timeout: 30000,
+    });
+    await page.waitForFunction(() => document.getElementById("state-badge").textContent === "good posture", null, {
+      timeout: 30000,
+    });
+    const needle = await page.evaluate(() => window.__needle);
+    check("reduced motion: the gauge needle snaps to the new zone (no glide)", needle.maxStep >= 20, needle);
+    check("reduced motion needle: no page errors", errors.length === 0, errors);
+    await page.close();
+  }
+
   // 2b. Breaks & prompts on an accelerated prompt clock.
   {
     const { page, errors } = await newPage(browser);
