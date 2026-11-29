@@ -60,6 +60,17 @@ export function zoneOfAngle(deg) {
   return "bad";
 }
 
+/**
+ * The needle angle moved just inside a zone's arc (never past its inset), unchanged if already inside.
+ * Used when the zone changes: the label flips at once, so the needle enters the arc it names on the
+ * same frame, then glides to its target inside that arc.
+ */
+export function enterZone(shown, zone) {
+  const range = ZONE_DEGREES[zone];
+  if (!range || shown === null || shown === undefined || !Number.isFinite(shown)) return shown;
+  return Math.min(range[1] - INSET_DEG, Math.max(range[0] + INSET_DEG, shown));
+}
+
 /** Label, angle and colour for a frame. */
 export function gaugeView(state, scored, slipping, needle) {
   const zone = gaugeZone(state, scored, slipping);
