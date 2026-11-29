@@ -121,7 +121,10 @@ test("on a zone change the needle enters the new arc at once, then glides inside
     const entered = enterZone(from, zone);
     assert.equal(zoneOfAngle(entered), zone, `${from} -> ${zone} lands in ${zoneOfAngle(entered)}`);
     const [lo, hi] = ZONE_DEGREES[zone];
-    assert.ok(entered >= lo + 4 && entered <= hi - 4, `${from} -> ${zone}: ${entered} is not inside [${lo + 4}, ${hi - 4}]`);
+    assert.ok(
+      entered >= lo + 4 && entered <= hi - 4,
+      `${from} -> ${zone}: ${entered} is not inside [${lo + 4}, ${hi - 4}]`,
+    );
   }
   assert.equal(enterZone(90, "drift"), 90, "already inside: unchanged");
   assert.equal(enterZone(null, "drift"), null, "no needle yet: unchanged");
