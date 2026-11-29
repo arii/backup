@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DEMO_CYCLE_S, DEMO_EASE_S, demoPose, practicePose } from "../../docs/app/demo-pose.js";
-import { gaugeView, glideAngle, ZONE_COLOR, zoneOfAngle } from "../../docs/app/mini-view.js";
+import { enterZone, gaugeView, glideAngle, ZONE_COLOR, zoneOfAngle } from "../../docs/app/mini-view.js";
 import { DEFAULTS, PostureEngine, State, scorePose } from "../../docs/app/posture-core.js";
 
 test("the demo alternates good and slouch every cycle", () => {
@@ -108,4 +108,19 @@ test("the needle glides: a zone change sweeps instead of jumping, frame-rate ind
   let b = 30;
   for (let i = 0; i < 15; i++) b = glideAngle(b, 150, 1 / 15);
   assert.ok(Math.abs(a - b) < 0.01, `${a} vs ${b}`);
+});
+
+test("on a zone change the needle enters the new arc at once, then glides inside it", () => {
+  for (const [from, zone] of [
+    [10, "drift"],
+    [10, "bad"],
+    [170, "drift"],
+    [100, "good"],
+    [100, "bad"],
+  ]) {
+    const entered = enterZone(from, zone);
+    assert.equal(zoneOfAngle(entered), zone, `${from} -> ${zone} lands in ${zoneOfAngle(entered)}`);
+  }
+  assert.equal(enterZone(90, "drift"), 90, "already inside: unchanged");
+  assert.equal(enterZone(null, "drift"), null, "no needle yet: unchanged");
 });
