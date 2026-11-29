@@ -1,6 +1,6 @@
 {
-  "version": "96f176affcf0a437",
-  "totalBytes": 33481657,
+  "version": "8f74e029ec0dfffe",
+  "totalBytes": 33482088,
   "files": [
     {
       "url": "activity.js",
@@ -9,8 +9,8 @@
     },
     {
       "url": "app.js",
-      "size": 150019,
-      "sha256": "d18fb4e32a1c551c4a158972156aaf92e814d152097046b31e7d2d7e8f5f08fd"
+      "size": 149923,
+      "sha256": "275077d050704b360309166c38532c970675e9e0d2fb4bf6e5f4407eb6b14666"
     },
     {
       "url": "breaks.js",
@@ -64,8 +64,8 @@
     },
     {
       "url": "mini-view.js",
-      "size": 4467,
-      "sha256": "f58372c3dabf297cbe63ff417d5e3082b2cf324ff9099e928f6218437d9b3fcc"
+      "size": 4994,
+      "sha256": "e1b834aacbd86269a9630bfffc5f4b2827703f0c9aec4451ba0e834afddda454"
     },
     {
       "url": "movenet-adapter.js",
