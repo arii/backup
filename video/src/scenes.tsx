@@ -168,9 +168,7 @@ export const Webcam: React.FC<{ p: VideoProps }> = ({ p }) => {
         ) : (
           "."
         )}{" "}
-        <span style={{ color: color.muted, fontSize: 30 }}>
-          (A MediaPipe sample photo, fed in as a fake webcam and tilted 12&deg;. Paperwork: Apache-2.0.)
-        </span>
+        <span style={{ color: color.muted, fontSize: 30 }}>(MediaPipe sample photo, tilted 12&deg;. Apache-2.0.)</span>
       </Caption>
     </FootageScene>
   );
