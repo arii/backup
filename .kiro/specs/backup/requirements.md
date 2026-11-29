@@ -11,9 +11,8 @@
 BackUp is a local posture monitor. It reads a standard webcam (or a synthetic
 demo stream), runs MediaPipe Pose, scores head and shoulder geometry, and reminds the
 user with a chime and then a spoken prompt. It ships as a browser app on GitHub Pages
-(Requirement 8) and as a Linux desktop app whose FastAPI dashboard on `127.0.0.1`
-shows the live skeleton, metrics, a posture needle, and the calibration and sound
-controls.
+(Requirement 8). The Linux desktop app and its FastAPI dashboard described in some
+requirements below were removed; see the history note above.
 
 ## Requirements
 
