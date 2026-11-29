@@ -26,7 +26,7 @@ import { SOUND_PACKS, playSpooky } from "./sound-packs.js";
 import { BREAKS, BreakTracker } from "./breaks.js";
 import { BreatheGuide, BreathingMoments, GUIDE_SAFETY } from "./breathing.js";
 import { PromptScheduler } from "./prompts.js";
-import { angleTransform, gaugeView, glideAngle, tileStates, ZONE_COLOR } from "./mini-view.js";
+import { angleTransform, gaugeView, glideAngle, tileStates, ZONE_COLOR, zoneOfAngle } from "./mini-view.js";
 import { SessionTimeline } from "./timeline.js";
 import { demoPose, practicePose } from "./demo-pose.js";
 import {
@@ -1810,6 +1810,7 @@ function renderMetrics(relative, zone, cue) {
 /** Needle, label and skeleton colour from one zone (mini-view.js), so they always agree (#97). */
 let shownAngle = null;
 let shownAngleAt = 0;
+const NEEDLE_CROSS_TAU_S = 0.1; // quick entry into the new zone's arc
 function renderNeedle(view, held) {
   const rotor = $("needle-rotor");
   // No zone (settling in, not tracked): no needle, so it can't point into an arc the label
@@ -1820,7 +1821,13 @@ function renderNeedle(view, held) {
     // Glide to the target angle: a zone change sweeps across the dial instead of snapping.
     const now = performance.now();
     // Reduced motion: the needle jumps to the target; the zone and label still change.
-    shownAngle = reducedMotion.matches ? view.angle : glideAngle(shownAngle, view.angle, (now - shownAngleAt) / 1000);
+    // The badge and label flip at once (a slouch warning is never delayed for the animation), so
+    // the needle first crosses quickly into the arc that names the new zone, then settles at the
+    // normal glide speed. Without this it lingered in the old arc for ~0.3 s after the badge flipped.
+    const crossing = shownAngle !== null && zoneOfAngle(shownAngle) !== view.zone;
+    shownAngle = reducedMotion.matches
+      ? view.angle
+      : glideAngle(shownAngle, view.angle, (now - shownAngleAt) / 1000, crossing ? NEEDLE_CROSS_TAU_S : undefined);
     shownAngleAt = now;
     rotor.setAttribute("transform", angleTransform(shownAngle));
   } else {
