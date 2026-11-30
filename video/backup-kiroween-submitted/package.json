@@ -1,0 +1,14 @@
+{
+  "name": "backup-kiroween-video",
+  "private": true,
+  "scripts": {
+    "render": "remotion render src/index.ts Sample out/backup-kiroween.mp4 --codec h264 --concurrency 2",
+    "still": "remotion still src/index.ts Sample out/frame.png"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.547",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  }
+}
