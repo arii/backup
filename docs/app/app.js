@@ -26,7 +26,7 @@ import { SOUND_PACKS, playSpooky } from "./sound-packs.js";
 import { BREAKS, BreakTracker } from "./breaks.js";
 import { BreatheGuide, BreathingMoments, GUIDE_SAFETY } from "./breathing.js";
 import { PromptScheduler } from "./prompts.js";
-import { angleTransform, gaugeView, glideAngle, tileStates, ZONE_COLOR } from "./mini-view.js";
+import { angleTransform, gaugeView, glideAngle, tileStates, ZONE_COLOR, enterZone, zoneOfAngle } from "./mini-view.js";
 import { SessionTimeline } from "./timeline.js";
 import { demoPose, practicePose } from "./demo-pose.js";
 import {
@@ -1820,6 +1820,10 @@ function renderNeedle(view, held) {
     // Glide to the target angle: a zone change sweeps across the dial instead of snapping.
     const now = performance.now();
     // Reduced motion: the needle jumps to the target; the zone and label still change.
+    // The badge and label flip at once (a slouch warning is never delayed for the animation), so
+    // the needle enters the arc that names the new zone on the same frame, then glides to its
+    // target inside that arc. It used to linger in the old arc for ~0.5 s after the flip.
+    if (shownAngle !== null && zoneOfAngle(shownAngle) !== view.zone) shownAngle = enterZone(shownAngle, view.zone);
     shownAngle = reducedMotion.matches ? view.angle : glideAngle(shownAngle, view.angle, (now - shownAngleAt) / 1000);
     shownAngleAt = now;
     rotor.setAttribute("transform", angleTransform(shownAngle));

@@ -489,9 +489,8 @@ try {
     await page.close();
   }
 
-  // 2a-rm. Reduced motion: the needle jumps to the new zone instead of gliding. The glide
-  // (glideAngle) moves a few degrees per frame; a snap crosses the dial in one frame. A control
-  // run without the preference proves the same demo glides, so the threshold separates the two.
+  // 2a-rm. On a zone change the needle enters the new zone's arc in one frame (enterZone), with or
+  // without reduced motion, so it never contradicts the badge. Inside a zone it still glides.
   const needleStep = {};
   for (const reduce of [true, false]) {
     const { page, errors } = await newPage(browser, { viewport: { width: 1280, height: 900 } });
@@ -527,8 +526,8 @@ try {
     await page.close();
   }
   check(
-    "reduced motion: the gauge needle snaps to the new zone, the control run glides",
-    needleStep.reduced >= 40 && needleStep.normal < 20,
+    "the gauge needle enters the new zone's arc at once, in normal and reduced motion",
+    needleStep.reduced >= 40 && needleStep.normal >= 40,
     needleStep,
   );
 
