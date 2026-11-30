@@ -1,3 +1,3 @@
-import {registerRoot} from "remotion";
-import {RootS} from "./Root";
+import { registerRoot } from "remotion";
+import { RootS } from "./Root";
 registerRoot(RootS);
