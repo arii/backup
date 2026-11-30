@@ -8,5 +8,5 @@
     "tests/e2e/*.mjs"
   ],
   "ignorePatterns": ["docs/app/vendor/**", "docs/app/voice/**"],
-  "ignoreDependencies": ["kokoro-js", "playwright", "@remotion/bundler", "@remotion/cli"]
+  "ignoreDependencies": ["kokoro-js", "playwright", "@remotion/cli"]
 }
