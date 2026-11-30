@@ -21,4 +21,4 @@ Editable source of the demo video submitted to Kiroween 2026 (YouTube: https://y
 
 ## Reproducibility note
 
-Reconstructed from the working project after submission: the MediaPipe logo tile was restored to match the uploaded video. A full render of this folder matched the submitted-cut reference (the file uploaded to YouTube) at SSIM 0.996 over all frames, with the closest frames above 0.999. Full recipe: the "Production recipe" section of the Winner Research Base Google Doc.
+Reconstructed from the working project after submission: the MediaPipe logo tile was restored to match the submitted cut. A full render of this folder matched the local v62 cut at SSIM 0.9958 over all frames (closest frames above 0.999). It was not compared frame by frame with the downloaded YouTube video; that the source is the uploaded version rests on the narration transcript matching. Audio match was not measured. Full recipe: the "Production recipe" section of the Winner Research Base Google Doc.
