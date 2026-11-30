@@ -1,0 +1,35 @@
+BackUp narration script, one block per clip. Not spoken here: generate each clip as its own WAV, file name = clip label (b1.wav ... b9.wav). Plain, even delivery. No spoken Ari name. Text is the exact line; line breaks are caption breaks only, not pauses.
+Carried over from the v51-v53 script: b1, b5, b6, b7, b8, b9 (unchanged). Rewritten to match the new #145 capture: b2, b3, b4.
+
+b1 (title, about 9 s)
+BackUp: Posture to Die For. A browser wellness coach for posture, breathing, and eye breaks.
+It runs locally: your camera video is processed in your browser, never uploaded.
+Built for the Kiroween hackathon's Frankenstein track.
+
+b2 (slouch onset, footage: gauge goes upright to drifting, cue "Tuck your chin")
+Slouch, and the gauge moves from upright to drifting, and a cue tells you what to fix.
+
+b3 (continued slouch, footage: gauge reaches slouching, red)
+Keep slouching, and it goes red.
+
+b4 (recovery, footage: back to upright, "Looking good")
+Sit back up, and it returns to looking good.
+
+b5 (eye breaks)
+Eye breaks arrive on their own after twenty minutes at the screen. You can also start one yourself from Take a break: look twenty feet away for twenty seconds.
+
+b6 (breathing)
+Breathing is optional. Tap Breathe with me for a one minute guide, or run a breath check that asks you to breathe out and let your shoulders drop.
+
+b7 (how it is built)
+The Frankenstein stitching: MediaPipe Pose on WebAssembly finds your landmarks. JavaScript decides when to speak up. Recorded voice lines say the fix.
+
+b8 (Kiro)
+Built with Kiro: specs, steering rules, and a hook configured to run tests on save.
+
+b9 (close)
+Try BackUp free in your browser. It is a wellness tool, not medical advice.
+
+Notes
+- Dropped from v53: "plays a soft chime" and "a rising chime marks recovery" (b2, b3): the #145 capture has no audio, so no chime is claimed over it. Dropped "shoulders drift uneven" (b4): the capture shows a head cue only.
+- b5 to b9 need footage recaptured (the old frames were lost in the workspace reset). The repo's video/scripts/capture.mjs regenerates them from the live app.
