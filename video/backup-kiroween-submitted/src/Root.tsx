@@ -13,7 +13,7 @@ b5:"Eye breaks arrive on their own after 20 minutes at the screen. You can also 
  b6:"Another feature: guided breathing exercises. Tap Breathe with me for a one-minute guide. Now, how it's built.",
  b8:"Kiro helped structure the build, from eight specs to the reminder logic that pauses during breaks. Steering rules guide the architecture. Shared thresholds and camera frames that stay in your browser. A save hook is set up to run the tests.",
  b9:"Try it today, straight in your browser, free. What's spookier than back pain?"};
-const DUR:Record<string,number>={b1:W.b1.dur,b2:W.b2.dur,b3:W.b3.dur,b3:W.b3.dur,b4:W.b4.dur,b5:W.b5.dur,b6:W.b6.dur,b7:W.b7.dur,b8:W.b8.dur,b9:W.b9.dur};
+const DUR:Record<string,number>={b1:W.b1.dur,b2:W.b2.dur,b3:W.b3.dur,b4:W.b4.dur,b5:W.b5.dur,b6:W.b6.dur,b7:W.b7.dur,b8:W.b8.dur,b9:W.b9.dur};
 const norm=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
 function align(k:string){
   const sw=SCRIPT[k].split(/\s+/); const aw=W[k].words as {w:string,s:number}[];
