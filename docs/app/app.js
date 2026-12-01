@@ -2793,6 +2793,11 @@ function begin(source) {
   document.body.classList.remove("pre-start"); // status, Pause and Settings appear now
   setSetupReason("start", false); // started: a slow or failed earlier attempt no longer applies
   $("start-overlay").style.display = "none";
+  // The overlay's display:none hides the onboarding card visually, but #onboarding
+  // keeps its un-hidden attribute state, and .stage:has(#onboarding:not([hidden]))
+  // still matches. At desktop width that rule drops the stage's aspect-ratio and
+  // min-height floor, collapsing the running session's stage to 2px (#146).
+  $("onboarding").hidden = true;
   showWebGLHelp(false);
   $("lowpower-note").style.display = lowAccuracy ? "block" : "none";
   $("pause").disabled = false;
@@ -3002,6 +3007,9 @@ function stopDemo() {
   badge.textContent = "waiting";
   syncTabTitle();
   $("start-status").textContent = "";
+  // Restore the card/actions state begin() overrode, so a first-time user who
+  // stops the demo gets the onboarding card back instead of an empty start screen.
+  showStartControls();
   $("start-overlay").classList.remove("compact");
   $("start-overlay").style.display = "";
   $("start-camera").disabled = $("start-demo").disabled = false;
