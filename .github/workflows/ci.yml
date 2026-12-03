@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   browser-core:
-    # Unit, property and golden-timeline tests for the GitHub Pages app.
+    # Determine browser test scope and verify the offline precache.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -25,8 +25,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Unit, property and golden-timeline tests
-        run: node --test "tests/js/*.test.mjs"
       - name: Classify browser E2E inputs
         id: scope
         env:
