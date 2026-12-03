@@ -261,7 +261,7 @@ try {
       }
       return {
         words,
-        details: document.querySelectorAll("details").length,
+        details: document.querySelectorAll("details, summary").length,
         buttons: [...document.querySelectorAll(".cta-row a")].map((a) => a.textContent.trim()),
         demoIsLink: !document.querySelector('.cta-row a[href="./app/?demo"]').classList.contains("btn"),
         shots: document.querySelectorAll('.hero-shot img[loading="eager"]').length,
@@ -746,6 +746,10 @@ try {
   {
     const { page, errors } = await newPage(browser, { fresh: true });
     await page.goto(`${base}app/${bust}`);
+    check(
+      "app (#98): no details or summary elements, including in onboarding",
+      (await page.locator("details, summary").count()) === 0,
+    );
     const first = await page.evaluate(() => ({
       card: !document.getElementById("onboarding").hidden,
       title: document.getElementById("ob-title").textContent,
@@ -781,7 +785,7 @@ try {
     await page.screenshot({ path: path.join(outDir, "onboarding-step1.png") });
     await page.keyboard.press("Tab");
     const firstTab = await page.evaluate(() => document.activeElement?.id);
-    check("first run: full safety notice is keyboard reachable before acknowledgement", firstTab === "", {
+    check("first run: Tab reaches acknowledgement without a disclosure control", firstTab === "ob-ack", {
       firstTab,
     });
     const steps = await page.evaluate(() => {
@@ -798,11 +802,13 @@ try {
       steps.skippedBg && steps.border === "0px",
       steps,
     );
-    await page.locator("#onboarding summary").click();
     const safety = await page.evaluate(() => ({
       title: document.getElementById("ob-title").textContent,
       text: document.getElementById("ob-body").textContent,
       ack: !document.getElementById("ob-ack").hidden,
+      inlineNotice: document.getElementById("ob-safety").getClientRects().length > 0,
+      fullNotice: document.getElementById("ob-safety-list").textContent,
+      footerNotice: document.getElementById("safety-list").textContent,
     }));
     check(
       "first run: the short welcome includes safety and a single acknowledgement",
@@ -811,6 +817,10 @@ try {
         /rigid posture/.test(safety.text) &&
         /numbness/.test(safety.text),
       safety,
+    );
+    check(
+      "first run: the complete safety notice is shown inline before acknowledgement",
+      safety.inlineNotice && safety.fullNotice === safety.footerNotice && /as-is/.test(safety.fullNotice),
     );
     await page.screenshot({ path: path.join(outDir, "onboarding-step3.png") });
     await page.click("#ob-ack");
@@ -2178,10 +2188,7 @@ try {
             words,
             text: text.replace(/\s+/g, " ").trim(),
             panels: [...document.querySelectorAll("main .panel")].filter(vis).map((e) => e.id),
-            // The welcome card's "Full safety notice" sits in the start overlay, which is out of scope.
-            summaries: [...document.querySelectorAll("main summary, #settings-view summary")].filter(
-              (e) => !e.closest("#start-overlay"),
-            ).length,
+            summaries: document.querySelectorAll("details, summary").length,
             mini: document.querySelectorAll(".mini-view").length,
             unlock: vis(document.getElementById("unlock-card")),
             gaugeLabel: document.getElementById("gauge-svg").getAttribute("aria-label"),

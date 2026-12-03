@@ -1,6 +1,6 @@
 {
-  "version": "ff558c472ab09ea0",
-  "totalBytes": 33482110,
+  "version": "515925e9a9a512de",
+  "totalBytes": 33481943,
   "files": [
     {
       "url": "activity.js",
@@ -9,8 +9,8 @@
     },
     {
       "url": "app.js",
-      "size": 149923,
-      "sha256": "275077d050704b360309166c38532c970675e9e0d2fb4bf6e5f4407eb6b14666"
+      "size": 149862,
+      "sha256": "67062515de720e03af112c27ba30f4825e4a96d293423cab572f41f0fec9f224"
     },
     {
       "url": "breaks.js",
@@ -54,8 +54,8 @@
     },
     {
       "url": "index.html",
-      "size": 70868,
-      "sha256": "c0f2fcddf74025a1b553aaf6c53fa252cbe28b56d9aa86bfb9fb3327dc469eb3"
+      "size": 70758,
+      "sha256": "e40ae905efc82dbbe54626c2a544aec96d26f5a5f47d480e7bb9ba0fbd2b6b00"
     },
     {
       "url": "loading.js",
@@ -79,8 +79,8 @@
     },
     {
       "url": "onboarding.js",
-      "size": 12236,
-      "sha256": "908ef4f1b8ec96f8d199492f0fce227f5690b1b7f59975aa4e8ab311b2c2e029"
+      "size": 12240,
+      "sha256": "0b22b033dcf1dd845b6c6814fe07fe651709ecd858ecaa63e09806296031d1f4"
     },
     {
       "url": "posture-core.js",

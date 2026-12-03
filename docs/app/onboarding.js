@@ -46,7 +46,7 @@ export const SAFETY_POINTS = Object.freeze([
 /** One sentence for the "Relax, don't brace" panel. */
 export const RELAX_SAFETY = "A gentle check, not a medical test. Stop if anything hurts.";
 
-/** One short welcome. The full safety notice remains available on demand. */
+/** One short welcome. The full safety notice is shown before acknowledgement. */
 export const ONBOARDING_STEPS = Object.freeze([
   {
     title: "A gentle nudge, not another task",

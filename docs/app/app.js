@@ -3156,8 +3156,8 @@ $("intro-again").addEventListener("click", () => {
 });
 
 // -- onboarding, safety notice and help -----------------------------------------
-// First run: one welcome card in the start overlay, with the full safety notice on
-// demand. The Start buttons stay hidden until the notice is acknowledged
+// First run: one welcome card in the start overlay. The Start buttons stay hidden
+// until the inline safety notice is acknowledged
 // (store.ackVersion). Help shows the welcome again any time. Text lives in
 // onboarding.js; see .kiro/specs/onboarding-and-setup.
 
@@ -3179,15 +3179,16 @@ function renderOnboardingStep() {
   const last = ob.step === LAST_STEP;
   $("ob-count").textContent = ob.ackOnly ? "Safety notice" : "Welcome to BackUp";
   $("ob-title").textContent = ob.ackOnly ? "Before you start" : step.title;
-  fillList($("ob-body"), ob.ackOnly ? SAFETY_POINTS : step.points);
-  fillList($("ob-safety"), SAFETY_POINTS);
+  $("ob-body").hidden = ob.ackOnly;
+  fillList($("ob-body"), ob.ackOnly ? [] : step.points);
+  // #108: show the full notice wherever the acknowledgement is offered.
+  $("ob-safety").hidden = !last;
   $("ob-back").hidden = ob.step === 0 || ob.ackOnly;
   $("ob-next").hidden = last;
   $("ob-ack").hidden = !last;
-  // #108: the full notice is open on the step that asks for the acknowledgement, so it can't be accepted unseen.
-  $("onboarding").querySelector("details").open = last;
 }
 
+fillList($("ob-safety-list"), SAFETY_POINTS);
 let introAgain = false; // the footer's Intro link (#106): show the welcome again before starting
 function showStartControls() {
   const need = introAgain || shouldShowOnboarding(store);
