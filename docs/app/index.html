@@ -266,7 +266,7 @@
   #onboarding li, dialog li, #setup-panel li { margin: 3px 0; }
   #onboarding ul { font-size: 13px; }
   /* The welcome card is never clipped: the stage grows to fit it, so its button needs no inner scroll. */
-  .stage:has(#onboarding:not([hidden])) { height: auto; aspect-ratio: auto; }
+  .pre-start .stage:has(#onboarding:not([hidden])) { height: auto; aspect-ratio: auto; }
   .stage:has(#onboarding:not([hidden])) #start-overlay { position: relative; inset: auto; min-height: 540px; }
   #onboarding .step-count { margin-bottom: 10px; }
   #onboarding h3 { padding: 2px 4px; margin-left: -4px; }
@@ -306,7 +306,7 @@
     header h1, .header-spacer { flex-shrink: 0; }
     .icon-btn { width: 32px; height: 32px; flex: none; }
     .stage { aspect-ratio: auto; min-height: 560px; }
-    .stage:has(#onboarding:not([hidden])) { min-height: 540px; }
+    .pre-start .stage:has(#onboarding:not([hidden])) { min-height: 540px; }
     .stage:has(#webgl-help.show) { min-height: 880px; }
     /* Narrow screens: the card sits below the video, so it never covers the face. */
     .stage:has(.overlay-msg.compact) { min-height: 0; aspect-ratio: auto; display: flex; flex-direction: column; }

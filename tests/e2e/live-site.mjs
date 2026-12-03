@@ -283,7 +283,7 @@ try {
 
   // 1b. ?demo starts the demo without a camera and strips the param.
   {
-    const { page, errors } = await newPage(browser);
+    const { page, errors } = await newPage(browser, { viewport: { width: 1280, height: 720 } });
     await page.goto(`${base}app/?demo`);
     await page.waitForFunction(() => document.getElementById("start-overlay").style.display === "none", null, {
       timeout: 15000,
@@ -292,8 +292,14 @@ try {
       search: location.search,
       note: getComputedStyle(document.getElementById("demo-note")).display,
       help: document.getElementById("webgl-help").hidden,
+      stage: document.querySelector(".stage").getBoundingClientRect().toJSON(),
     }));
     check("?demo starts the demo without a camera and strips the param", st.search === "" && st.note === "flex", st);
+    check(
+      "desktop ?demo renders the full 4:3 camera stage",
+      st.stage.height > 200 && Math.abs(st.stage.width / st.stage.height - 4 / 3) < 0.02,
+      st.stage,
+    );
     check("app: #webgl-help is hidden when WebGL works", st.help === true, st);
     check("?demo has no errors", errors.length === 0, errors);
     await page.close();
