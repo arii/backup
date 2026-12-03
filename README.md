@@ -383,8 +383,14 @@ identical states, reminders and reasons, and metrics and needle within 1e-9. If 
 change behavior on purpose, update the expected values in the fixture to match and say
 why in the commit.
 
-CI runs lint, format and dead-code checks, the node tests, the precache check, the vendored-file checksums, a local
-Playwright e2e and ShellCheck on every push to every branch. After each GitHub Pages
+For changes that can affect the app, acceptance is the local Playwright integration
+suite, which exercises the site as served to a browser. The Node unit, property and
+golden-timeline tests remain available for local diagnostics.
+
+CI runs lint, format and dead-code checks, the precache check, the vendored-file
+checksums and ShellCheck on pull requests and pushes to `main`. The browser suite
+runs too unless a PR changes only the explicitly allowlisted prose files. If CI
+cannot classify the diff, it runs the browser suite. After each GitHub Pages
 deploy, the `live-site` workflow opens the deployed app in Chromium and runs demo mode
 and webcam mode (with a fake camera playing a drawn cartoon figure).
 
