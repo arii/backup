@@ -256,7 +256,7 @@
   .sound-row input[type=file] { font-size: 12px; color: var(--muted); min-width: 0; }
   .score-bar { height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-top: 6px; }
   .score-bar div { height: 100%; width: 0; background: var(--good); transition: width 0.4s; }
-  button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible, #onboarding h3:focus-visible { outline: 2px solid #9ec5ff; outline-offset: 2px; }
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, #onboarding h3:focus-visible { outline: 2px solid #9ec5ff; outline-offset: 2px; }
   .badge:focus-visible { outline: 2px solid #9ec5ff; outline-offset: 2px; }
   .badge.practice { background: #2c3a52; color: #b9cdf0; }
   .stage .overlay-msg { overflow-y: auto; justify-content: safe center; }
@@ -266,7 +266,7 @@
   #onboarding li, dialog li, #setup-panel li { margin: 3px 0; }
   #onboarding ul { font-size: 13px; }
   /* The welcome card is never clipped: the stage grows to fit it, so its button needs no inner scroll. */
-  .stage:has(#onboarding:not([hidden])) { height: auto; aspect-ratio: auto; }
+  .pre-start .stage:has(#onboarding:not([hidden])) { height: auto; aspect-ratio: auto; }
   .stage:has(#onboarding:not([hidden])) #start-overlay { position: relative; inset: auto; min-height: 540px; }
   #onboarding .step-count { margin-bottom: 10px; }
   #onboarding h3 { padding: 2px 4px; margin-left: -4px; }
@@ -276,12 +276,9 @@
   .step-count { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; max-width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 16px 18px; }
   dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
-  summary { padding: 3px 0; }
   header .stat a { display: inline-block; padding: 3px 0; }
-  details.panel summary { cursor: pointer; font-weight: 600; }
-  details.panel[open] summary { margin-bottom: 8px; }
-  details.group { margin-top: 10px; }
-  details.group summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  #ob-safety { margin-top: 10px; }
+  #ob-safety-title { margin: 0; font-size: 14px; }
   button.link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 6px 8px; font-weight: 400; }
   .btn-row button.link { flex: 0 0 auto; }
   #first-run-skip-all { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 6px 8px; }
@@ -306,7 +303,7 @@
     header h1, .header-spacer { flex-shrink: 0; }
     .icon-btn { width: 32px; height: 32px; flex: none; }
     .stage { aspect-ratio: auto; min-height: 560px; }
-    .stage:has(#onboarding:not([hidden])) { min-height: 540px; }
+    .pre-start .stage:has(#onboarding:not([hidden])) { min-height: 540px; }
     .stage:has(#webgl-help.show) { min-height: 880px; }
     /* Narrow screens: the card sits below the video, so it never covers the face. */
     .stage:has(.overlay-msg.compact) { min-height: 0; aspect-ratio: auto; display: flex; flex-direction: column; }
@@ -549,7 +546,10 @@
           <div class="step-count" id="ob-count"></div>
           <h3 id="ob-title" tabindex="-1"></h3>
           <ul id="ob-body" aria-live="polite"></ul>
-          <details class="group"><summary>Full safety notice</summary><ul id="ob-safety"></ul></details>
+          <section id="ob-safety" aria-labelledby="ob-safety-title" hidden>
+            <h4 id="ob-safety-title">Full safety notice</h4>
+            <ul id="ob-safety-list"></ul>
+          </section>
           <div class="btn-row">
             <button class="secondary" id="ob-back">Back</button>
             <button id="ob-next">Next</button>

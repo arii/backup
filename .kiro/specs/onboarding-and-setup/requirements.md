@@ -23,7 +23,7 @@ does and that it is safe to try before the camera turns on.
 1. WHEN `store.onboarded` is missing or lower than `ONBOARDING_VERSION`, THE App SHALL show the welcome card (`#onboarding`) inside `#start-overlay` before the Start buttons act.
 2. THE welcome SHALL be one card (`ONBOARDING_STEPS` in `docs/app/onboarding.js`, one entry) with an "I understand" button. Changed by #81: it replaced a three-step walkthrough (how it works, what you will see and hear, safety).
 3. THE card SHALL say, in at most three short points, that the camera gives a reminder when you slouch and the video stays on the device, that breaks and breathing are optional, and the short safety text (`SAFETY_SHORT`).
-4. THE full safety notice (`SAFETY_POINTS`) SHALL be available on demand from the card ("Full safety notice", a closed `<details>`) and from the footer *Safety* link, without leaving the page.
+4. THE full safety notice (`SAFETY_POINTS`) SHALL be shown inline before acknowledgement, without an expand box (#98, #108). It SHALL also remain available from the footer *Safety* link, without leaving the page.
 5. Camera placement SHALL be shown on the start overlay (`#start-intro`) and in the *Get comfortable* setup card, not in the welcome.
 6. WHEN the user presses "I understand", THE App SHALL write `store.ackVersion = ACK_VERSION` and `store.onboarded = ONBOARDING_VERSION`, save, and reveal `#start-camera` and `#start-demo` as before.
 7. THE ids `#start-camera`, `#start-demo`, `#test-start` and `#breath-check` SHALL NOT change.
