@@ -2982,6 +2982,17 @@ function stopDemo() {
     activity.stop(ACTIVITY.SETUP, clockS(), "cancelled");
   }
   demo = false;
+  // A posture saved on the demo's scripted poses was kept out of storage but not out of the
+  // engine: put back the person's saved posture, or clear it, so the camera doesn't measure
+  // from the cartoon figure. With none saved, reopen "Save my posture" (begin() skips this
+  // on a second start because its loops are already running).
+  if (store.calibration) engine.calibration.load(store.calibration);
+  else {
+    engine.calibration.reset();
+    undoStep(store, "calibrate");
+    save();
+  }
+  savedCalVersion = engine.calibration.version; // already in step with storage: nothing to rewrite
   engine.setDriftBaselineEnabled(true);
   engine.restart();
   clearCoaching();

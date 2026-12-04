@@ -1,6 +1,6 @@
 {
-  "version": "515925e9a9a512de",
-  "totalBytes": 33481943,
+  "version": "22f9ffce54932873",
+  "totalBytes": 33482544,
   "files": [
     {
       "url": "activity.js",
@@ -9,8 +9,8 @@
     },
     {
       "url": "app.js",
-      "size": 149862,
-      "sha256": "67062515de720e03af112c27ba30f4825e4a96d293423cab572f41f0fec9f224"
+      "size": 150463,
+      "sha256": "bc90ce98953f180480ffa0675f3d02ebef14c0b26369228a8fdc7662c6bd6c45"
     },
     {
       "url": "breaks.js",
