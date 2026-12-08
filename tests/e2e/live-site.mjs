@@ -1596,6 +1596,12 @@ try {
       );
       const t0 = Date.now();
       await page.click("#start-camera");
+      const downloadNote = await page.textContent('[data-step="download"] .load-why');
+      check(
+        "no WebGL: download note reflects the smaller MoveNet assets",
+        downloadNote === "About 6.3 MB, one time.",
+        downloadNote,
+      );
       await page.waitForFunction(
         () =>
           getComputedStyle(document.getElementById("start-overlay")).display === "none" ||

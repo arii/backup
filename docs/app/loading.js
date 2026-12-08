@@ -123,7 +123,7 @@ export class LoadSteps {
     this.labels = new Map(
       [...this.root.querySelectorAll("[data-step]")].map((li) => [
         li.dataset.step,
-        li.querySelector(".load-label").textContent,
+        { text: li.querySelector(".load-label").textContent, why: li.querySelector(".load-why")?.textContent },
       ]),
     );
   }
@@ -159,7 +159,8 @@ export class LoadSteps {
     for (const li of this.root.querySelectorAll("[data-step]")) {
       li.className = "pending";
       li.querySelector(".load-detail").textContent = "";
-      li.querySelector(".load-label").textContent = this.labels.get(li.dataset.step);
+      const { text, why } = this.labels.get(li.dataset.step);
+      this.label(li.dataset.step, text, why);
     }
     this.root.hidden = false;
     this.bar.hidden = false;
@@ -212,8 +213,10 @@ export class LoadSteps {
   }
 
   /** Change a step's label (e.g. for the fallback model) without moving on. */
-  label(id, text) {
-    this.item(id).querySelector(".load-label").textContent = text;
+  label(id, text, why) {
+    const li = this.item(id);
+    li.querySelector(".load-label").textContent = text;
+    if (why !== undefined) li.querySelector(".load-why").textContent = why;
   }
 
   /** Download byte progress. Ticks closer than 250 ms are dropped, except the last. */
