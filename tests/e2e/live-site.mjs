@@ -1135,6 +1135,15 @@ try {
       motion,
     );
     check("320 px: no page errors", errors.length === 0, errors);
+    if (y4m) {
+      await page.click("#stop-demo");
+      await page.click("#start-camera");
+      await page.waitForSelector('body[data-source="webcam"]', { timeout: 120000 });
+      await page
+        .getByRole("button", { name: "Save my posture", exact: true })
+        .waitFor({ state: "visible", timeout: 20000 });
+      check("demo posture: webcam offers to save a real posture after stopping demo", true);
+    }
     await page.close();
   }
 
