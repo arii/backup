@@ -1,6 +1,6 @@
 {
-  "version": "22f9ffce54932873",
-  "totalBytes": 33482544,
+  "version": "aa84b2ca9ab51529",
+  "totalBytes": 33482828,
   "files": [
     {
       "url": "activity.js",
@@ -9,8 +9,8 @@
     },
     {
       "url": "app.js",
-      "size": 150463,
-      "sha256": "bc90ce98953f180480ffa0675f3d02ebef14c0b26369228a8fdc7662c6bd6c45"
+      "size": 150566,
+      "sha256": "3043f97acb6fa89cd109e9ebde81f3538113a585ce651ee813f05bf55c3ee497"
     },
     {
       "url": "breaks.js",
@@ -59,8 +59,8 @@
     },
     {
       "url": "loading.js",
-      "size": 9407,
-      "sha256": "aca28dd0d6dc470d2b98be33293aad0e84ac03ad0b4724cf8c8393a3e15feade"
+      "size": 9588,
+      "sha256": "75c146de900a9870dd5ff1a7a50eb2d689f6c7c6c4d314f54aadcff5bd8ecc50"
     },
     {
       "url": "mini-view.js",

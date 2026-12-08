@@ -143,6 +143,7 @@ const TASKS_VISION = new URL("./vendor", import.meta.url).href;
 const MODEL_URL = `${TASKS_VISION}/pose_landmarker_lite.task`;
 // Fallback for browsers without WebGL: TF.js MoveNet on the WASM backend, fetched only when needed.
 const MOVENET_DIR = `${TASKS_VISION}/movenet`;
+const MOVENET_DOWNLOAD_NOTE = "About 6.3 MB, one time.";
 const VISIBLE_FPS = 15; // detection rate while the tab is visible
 const HIDDEN_TICK_MS = 200; // ~5 fps from a worker timer while hidden
 const STORE = "posture-guard:v1";
@@ -2884,7 +2885,7 @@ $("start-camera").addEventListener("click", async () => {
     // getUserMedia is still only called here, after the click.
     loadSteps.start("camera");
     const entry = preloadModel(canvas, gate);
-    if (!canvas) loadSteps.label("download", "WebGL is off: downloading the simpler pose model");
+    if (!canvas) loadSteps.label("download", "WebGL is off: downloading the simpler pose model", MOVENET_DOWNLOAD_NOTE);
     if (entry.downloaded) loadSteps.done("download");
     else loadSteps.start("download");
     const stream = await openCamera();
@@ -2908,7 +2909,7 @@ $("start-camera").addEventListener("click", async () => {
     if (!poseLandmarker) {
       let detector;
       if (canvas) {
-        loadSteps.label("download", "The main model didn't start: downloading the simpler one");
+        loadSteps.label("download", "The main model didn't start: downloading the simpler one", MOVENET_DOWNLOAD_NOTE);
         loadSteps.start("download");
         preloaded = null; // the failed MediaPipe entry must not be reused
         detector = await preloadModel(null).promise;
