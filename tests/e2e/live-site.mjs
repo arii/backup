@@ -2062,6 +2062,19 @@ try {
           m,
         );
       }
+      const about = page.getByRole("dialog", { name: "About & credits" });
+      const attribution = "Built by Ariel Anders for Kiroween (submitted Dec 4, 2026, Frankenstein category).";
+      await page.getByRole("button", { name: "About & credits" }).click();
+      const author = about.getByRole("link", { name: "Ariel Anders", exact: true });
+      check(
+        "attribution is visible in About & credits and the app footer at 320px (#167)",
+        (await about.getByText(attribution, { exact: true }).isVisible()) &&
+          (await author.getAttribute("href")) === "https://arii.github.io/" &&
+          (await about.getByRole("link", { name: "Kiroween", exact: true }).getAttribute("href")) ===
+            "https://devpost.com/software/backup-posture-to-die-for" &&
+          (await page.locator("footer").getByText(attribution, { exact: true }).isVisible()),
+      );
+      await about.getByRole("button", { name: "Close", exact: true }).click();
       await page.setViewportSize({ width: 1280, height: 800 });
       check(
         "staged reveal: stage 0 hides the dashboard panels with the hidden attribute",
