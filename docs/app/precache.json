@@ -1,6 +1,6 @@
 {
-  "version": "110acc5edff4c1cf",
-  "totalBytes": 33482914,
+  "version": "fc0bb1bc28b7f0c3",
+  "totalBytes": 33483218,
   "files": [
     {
       "url": "activity.js",
@@ -54,8 +54,8 @@
     },
     {
       "url": "index.html",
-      "size": 70844,
-      "sha256": "a3fd39b8f034f428a2c9d313ff6047cf0c94e90767bbec870505c527d81f93be"
+      "size": 71148,
+      "sha256": "1cb0b10cfdbbeb1d97a219412483231ce2d78e2197f18e84f9e767af9ff2f825"
     },
     {
       "url": "loading.js",
