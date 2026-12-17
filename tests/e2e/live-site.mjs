@@ -1343,6 +1343,18 @@ try {
       { href: href.slice(0, 200) },
     );
     await page.screenshot({ path: path.join(outDir, "demo-praise-pause.png") });
+    // Voice privacy (#160): the picker must not offer the non-local stub voice.
+    await page.evaluate(() => {
+      if (document.getElementById("settings-view").hidden) document.getElementById("settings-btn").click();
+      document.getElementById("row-more").click();
+    });
+    await page.waitForTimeout(300);
+    const voiceOptions = await page.evaluate(() => document.getElementById("voice-pick").dataset.options || "");
+    check(
+      "voice: picker offers only explicitly local system voices",
+      voiceOptions.includes("eSpeak English") && !voiceOptions.includes("Google US English"),
+      voiceOptions,
+    );
     check("praise/pause/report: no page errors", errors.length === 0, errors);
     report.praise = { spoken, pausedBadge, resumed };
     await page.close();

@@ -309,8 +309,9 @@ const playGood = () =>
 // -- voice --------------------------------------------------------------------
 // Default: clips pre-rendered with Kokoro-82M (docs/app/voice, see
 // voice-lines.js), which sound like a person. Lines without a clip (a custom
-// prompt) and the "System:" choices use speechSynthesis; for those, rank the
-// installed voices and avoid OS fallbacks like eSpeak, which sound robotic.
+// prompt) and the "System:" choices use speechSynthesis with an explicitly
+// local voice only: cue text must never go to a remote speech service, so
+// network voices are filtered out and there is no browser-default fallback.
 
 const ROBOTIC = /espeak|e-speak|mbrola|festival|pico|flite|rhvoice/i;
 function voiceScore(v, lang) {
@@ -319,7 +320,6 @@ function voiceScore(v, lang) {
   if (/^google/i.test(v.name)) s += 6;
   if (/premium|enhanced|siri/i.test(v.name)) s += 5;
   if (/samantha|ava|allison|karen|daniel|serena|aria|jenny|guy|libby|sonia/i.test(v.name)) s += 2;
-  if (!v.localService) s += 1; // network voices are usually the neural ones
   if (ROBOTIC.test(v.name)) s -= 10;
   if (v.lang && v.lang.toLowerCase() === lang.toLowerCase()) s += 3;
   else if (v.lang && v.lang.slice(0, 2).toLowerCase() === lang.slice(0, 2).toLowerCase()) s += 2;
@@ -361,7 +361,7 @@ function refreshVoices() {
     "speechSynthesis" in window
       ? window.speechSynthesis
           .getVoices()
-          .slice()
+          .filter((v) => v.localService)
           .sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang))
       : [];
 }
@@ -399,12 +399,11 @@ function stopSpeech() {
 
 function speakSystem(text) {
   if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
   const v = chosenVoice();
-  if (v) {
-    u.voice = v;
-    u.lang = v.lang;
-  }
+  if (!v) return; // no explicitly local voice: stay silent, never the browser default
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = v;
+  u.lang = v.lang;
   window.speechSynthesis.speak(u);
 }
 
