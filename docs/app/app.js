@@ -167,10 +167,12 @@ function loadStore() {
   }
 }
 const store = loadStore();
-migrateStore(store); // schema 2: day keys are local dates from now on (old UTC keys stay as they are)
 // Load-time baseline for merge-on-save (#169): an untouched tab must not
-// overwrite newer progress another tab saved after this tab loaded.
+// overwrite newer progress another tab saved after this tab loaded. Taken
+// before migration so migrated fields (schema, dayKeyCutover) count as
+// this tab's changes and are persisted by the first save.
 let storeBase = JSON.parse(JSON.stringify(store));
+migrateStore(store); // schema 2: day keys are local dates from now on (old UTC keys stay as they are)
 if (store.firstRunDone) store.setupDone = true; // set up before the sequence existed: nothing to show again
 let deleted = false; // "Delete my data" ran: never write the store back
 function save() {

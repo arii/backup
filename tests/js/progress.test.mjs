@@ -242,6 +242,13 @@ test("mergeStoreForSave: two tabs' tracked time adds up without double-counting 
   assert.deepEqual(merged.days["2026-04-10"], { good: 280, bad: 25, best: 45 });
 });
 
+test("mergeStoreForSave: fields added since baseline (migration) are persisted (#169)", () => {
+  const fresh = { onboarded: 1 }; // stored record predates schema 2
+  const base = { onboarded: 1 }; // load-time snapshot, before migrateStore ran
+  const mine = { onboarded: 1, schema: 2, dayKeyCutover: "2026-04-10" };
+  assert.deepEqual(mergeStoreForSave(fresh, mine, base), mine);
+});
+
 test("mergeStoreForSave: an empty days map survives the merge (#169)", () => {
   assert.deepEqual(mergeStoreForSave({}, { days: {} }, {}), { days: {} });
 });
