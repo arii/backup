@@ -77,6 +77,56 @@ export function migrateStore(store, now = Date.now()) {
   return store;
 }
 
+/** Merge this tab's store with the freshest stored record before saving (#169).
+ *  `base` is this tab's load-time snapshot: fields this tab changed since then
+ *  win, fields only another tab changed survive, and untouched tabs write back
+ *  nothing new. Day counters merge by delta so two tabs' tracked time adds up
+ *  instead of overwriting or double-counting; `best` (a max) takes the max. */
+export function mergeStoreForSave(fresh, mine, base) {
+  const from = fresh && typeof fresh === "object" ? fresh : {};
+  const mineObj = mine && typeof mine === "object" ? mine : {};
+  const baseObj = base && typeof base === "object" ? base : {};
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const merged = { ...from };
+  for (const key of Object.keys(mineObj)) {
+    if (key === "days") continue;
+    if (!same(mineObj[key], baseObj[key])) merged[key] = mineObj[key];
+  }
+  const fromDays = from.days && typeof from.days === "object" ? from.days : {};
+  const mineDays = mineObj.days && typeof mineObj.days === "object" ? mineObj.days : {};
+  const baseDays = baseObj.days && typeof baseObj.days === "object" ? baseObj.days : {};
+  const dayKeys = new Set([...Object.keys(fromDays), ...Object.keys(mineDays)]);
+  if (dayKeys.size) {
+    const days = {};
+    for (const day of dayKeys) {
+      const f = fromDays[day];
+      const m = mineDays[day];
+      if (!m) {
+        days[day] = f;
+        continue;
+      }
+      if (!f) {
+        days[day] = m;
+        continue;
+      }
+      const b = baseDays[day] && typeof baseDays[day] === "object" ? baseDays[day] : {};
+      const rec = { ...f };
+      for (const field of new Set([...Object.keys(f), ...Object.keys(m)])) {
+        if (field === "best") {
+          rec[field] = Math.max(secs(f[field]), secs(m[field]));
+        } else if (typeof m[field] === "number" && typeof f[field] === "number") {
+          rec[field] = f[field] + (m[field] - (typeof b[field] === "number" ? b[field] : 0));
+        } else if (!same(m[field], b[field])) {
+          rec[field] = m[field];
+        }
+      }
+      days[day] = rec;
+    }
+    merged.days = days;
+  }
+  return merged;
+}
+
 /** Add `dt` seconds to a day record. kind "good" or "bad"; `relaxed` is true when the
  *  shoulders were not braced, false when braced, null when they were not measured (no
  *  consent or no reference yet). Measured seconds (true or false) also go to `shoulder_s`,

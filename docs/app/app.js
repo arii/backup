@@ -48,6 +48,7 @@ import {
   dayKeyFor,
   exportJson,
   IMPORT_MAX_BYTES,
+  mergeStoreForSave,
   migrateStore,
   PROGRESS,
   countEpisodes,
@@ -167,12 +168,15 @@ function loadStore() {
 }
 const store = loadStore();
 migrateStore(store); // schema 2: day keys are local dates from now on (old UTC keys stay as they are)
+// Load-time baseline for merge-on-save (#169): an untouched tab must not
+// overwrite newer progress another tab saved after this tab loaded.
+let storeBase = JSON.parse(JSON.stringify(store));
 if (store.firstRunDone) store.setupDone = true; // set up before the sequence existed: nothing to show again
 let deleted = false; // "Delete my data" ran: never write the store back
 function save() {
   if (deleted) return;
   try {
-    localStorage.setItem(STORE, JSON.stringify(store));
+    localStorage.setItem(STORE, JSON.stringify(mergeStoreForSave(loadStore(), store, storeBase)));
   } catch {
     /* quota: keep in memory */
   }
@@ -3605,6 +3609,7 @@ function finishImport(mode) {
   if (pendingImport) {
     applyImport(store, pendingImport, mode);
     save();
+    storeBase = JSON.parse(JSON.stringify(store)); // the imported state is the new baseline (#169)
     $("progress-msg").textContent =
       mode === "replace" ? "Replaced your progress with the file." : "Merged the file into your progress.";
     renderProgress();

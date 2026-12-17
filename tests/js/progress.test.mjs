@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { exportJson, PROGRESS, summarize } from "../../docs/app/progress.js";
+import { exportJson, mergeStoreForSave, PROGRESS, summarize } from "../../docs/app/progress.js";
 
 const NOW = Date.UTC(2026, 3, 10, 12); // 2026-04-10
 const key = (daysAgo) => new Date(NOW - daysAgo * 86400000).toISOString().slice(0, 10);
@@ -217,6 +217,39 @@ test("mixed cache: a missing element becomes a detached stand-in, not a crash", 
     orDetached(real, () => ({})),
     real,
   );
+});
+
+test("mergeStoreForSave: an untouched tab cannot revert another tab's save (#169)", () => {
+  const base = { onboarded: 0 };
+  const tabA = { ...base, onboarded: 1, ackVersion: 1 };
+  const tabB = { ...base }; // loaded before A saved; never changed anything
+  const storedAfterA = JSON.parse(JSON.stringify(tabA));
+  assert.deepEqual(mergeStoreForSave(storedAfterA, tabB, base), tabA);
+});
+
+test("mergeStoreForSave: concurrent changes to different settings both survive (#169)", () => {
+  const base = { sound: "chime", theme: "light" };
+  const tabB = { ...base, theme: "dark" }; // this tab changed theme
+  const storedAfterA = { ...base, sound: "bell" }; // another tab changed sound
+  assert.deepEqual(mergeStoreForSave(storedAfterA, tabB, base), { sound: "bell", theme: "dark" });
+});
+
+test("mergeStoreForSave: two tabs' tracked time adds up without double-counting (#169)", () => {
+  const base = { days: { "2026-04-10": { good: 100, bad: 10, best: 30 } } };
+  const mine = { days: { "2026-04-10": { good: 160, bad: 10, best: 45 } } }; // +60 good here
+  const fresh = { days: { "2026-04-10": { good: 220, bad: 25, best: 40 } } }; // +120/+15 there
+  const merged = mergeStoreForSave(fresh, mine, base);
+  assert.deepEqual(merged.days["2026-04-10"], { good: 280, bad: 25, best: 45 });
+});
+
+test("mergeStoreForSave: a tab's own new day survives a fresher store without it (#169)", () => {
+  const base = {};
+  const mine = { days: { "2026-04-10": { good: 5, bad: 0 } } };
+  const fresh = { onboarded: 1 };
+  assert.deepEqual(mergeStoreForSave(fresh, mine, base), {
+    onboarded: 1,
+    days: { "2026-04-10": { good: 5, bad: 0 } },
+  });
 });
 
 test("mixed cache: new episode, day-list and best-days elements are never written through a bare $()", () => {
