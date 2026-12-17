@@ -3748,7 +3748,7 @@ $("progress-export").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
-$("progress-delete").addEventListener("click", () => {
+function deleteAllData() {
   if (
     !window.confirm(
       "Delete all BackUp data stored in this browser (settings, calibration, daily totals, tests and the offline copy)? This cannot be undone.",
@@ -3760,10 +3760,13 @@ $("progress-delete").addEventListener("click", () => {
   removeOfflineCopy().then((removed) => {
     if (cleared && removed) location.reload();
     else
-      $("progress-msg").textContent =
-        "Some BackUp data could not be removed. Clear this site's data in your browser settings, then reload the page.";
+      for (const id of ["progress-msg", "settings-delete-msg"])
+        $(id).textContent =
+          "Some BackUp data could not be removed. Clear this site's data in your browser settings, then reload the page.";
   });
-});
+}
+$("progress-delete").addEventListener("click", deleteAllData);
+$("settings-delete").addEventListener("click", deleteAllData);
 
 // ---- Offline mode (opt-in; sw.js caches the files listed in precache.json) ----
 const offlineSupported = "serviceWorker" in navigator && "caches" in window;
