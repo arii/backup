@@ -97,8 +97,9 @@ Firefox, set `webgl.disabled` to `false` in `about:config`.
   shoulders", "Shoulders uneven: level your shoulders", "Head tilted: straighten your neck", "Leaning sideways: sit up with your
   weight even". The advice is sideless, so a mirrored camera image never changes it.
   The needle shows no score number, only a one-word label.
-- **Recorded voice.** Prompts use pre-recorded Kokoro voices, with the browser's
-  speech synthesis as a fallback.
+- **Recorded voice.** Prompts use pre-recorded Kokoro voices. Speech synthesis
+  is only a fallback when an explicitly on-device voice is available, so cue
+  text never goes to a speech service.
 - **Everything in the tab.** MediaPipe Pose Landmarker and the scoring, reminder
   state machine, posture needle and calibration (`docs/app/posture-core.js`). The
   model and its WASM runtime are self-hosted in `docs/app/vendor/`, so no third-party
@@ -145,13 +146,14 @@ resets.
 ### Calibrate to your desk
 
 The posture needle reads -1 when upright and +1 at your bad-posture thresholds. To
-fit it to your chair and camera: sit the way you want to sit, press **Record good
-posture** and hold still for 3 s, then slouch the way you usually do and press
-**Record slouch posture**. Your good posture now reads -1 and your slouch +1. The
-good recording also anchors the slow deviation baseline, so it measures drift from
-*your* upright posture and keeps that reference when you leave the desk. Reminders
-still use the thresholds. **Reset calibration** returns to the defaults. Calibration
-is kept in this browser's `localStorage`.
+fit it to your chair and camera: sit the way you want to sit, then record that
+posture — the first-run card offers it, and afterwards Settings has **Save my
+posture again** — and hold still while it records. Your recorded posture now
+reads -1. The recording also anchors the slow deviation baseline, so it measures
+drift from *your* upright posture and keeps that reference when you leave the
+desk. Reminders still use the thresholds. Recording again replaces the previous
+recording; **Delete my data** in Settings clears it with everything else.
+Calibration is kept in this browser's `localStorage`.
 
 Without a recording, the baseline learns from the first frames it sees. If you sit
 down slouched, it learns the slouch as normal and sitting up straight can read as a

@@ -31,9 +31,9 @@ The sandbox couldn't reach WHOIS or RDAP, so **availability isn't verified**. Ch
 - **npm:** not checked (blocked from the sandbox). Use a scoped name like `@arii/backup`, since plain `backup` is certainly taken.
 - **Repo and Pages URL:** the repo is `arii/backup` and the app lives at `arii.github.io/backup/`. The old `arii.github.io/posture-guard/` URL no longer resolves (GitHub redirects repos, not Pages sites), so old links must be updated. Point a custom domain at Pages when one is chosen.
 
-## Store and launch copy
+## Store and launch copy (planned channels — not live)
 
-All copy follows the wellness rules (#41, #51): it **notices, reminds and helps you check in**. It never promises less pain, fixed posture or less stress.
+None of the listings below is published. The shipped app is the GitHub Pages site only; this copy is kept ready for if and when the owner lists it. All copy follows the wellness rules (#41, #51): it **notices, reminds and helps you check in**. It never promises less pain, fixed posture or less stress.
 
 **Chrome Web Store**
 - *Name (75 max):* BackUp — Posture to Die For
@@ -64,7 +64,7 @@ All copy follows the wellness rules (#41, #51): it **notices, reminds and helps 
 
 ## Brand use in the product
 - **UI:** "BackUp", plain and functional. The tagline appears on the start screen, page titles and the share text.
-- **Audio:** clean chimes by default. An optional spooky chime pack is planned, to play up the tagline without making it the default.
+- **Audio:** clean chimes by default. An optional Spooky sound pack is included, to play up the tagline without making it the default.
 - **Internal names stay as they are:** the `posture-guard:v1` storage key and the `posture-guard-` cache prefix (so existing users keep their data and caches are cleaned up). They are not shown to users.
 
 ## Owner-only checklist (issue #30)
