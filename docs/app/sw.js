@@ -24,6 +24,17 @@ async function broadcast(msg) {
   for (const c of await self.clients.matchAll({ includeUncontrolled: true })) c.postMessage(msg);
 }
 
+/** True when the response bytes hash (SHA-256) to the manifest value (#171). */
+async function hashMatches(res, expected) {
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", await res.arrayBuffer());
+    const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    return hex === expected;
+  } catch {
+    return false;
+  }
+}
+
 async function readMeta(cache) {
   const res = await cache.match(abs(META_URL));
   try {
@@ -59,11 +70,13 @@ async function precacheAll() {
   const cache = await caches.open(CACHE_NAME);
   try {
     const prev = await previousComplete();
-    // Copy files whose hash is unchanged so an update re-downloads only what changed.
+    // Copy files whose hash is unchanged so an update re-downloads only what
+    // changed — but only after verifying the cached bytes actually hash to
+    // the manifest value (#171): metadata alone never makes bytes reusable.
     const todo = [];
     for (const f of pre.files) {
       const hit = prev && prev.meta.hashes[f.url] === f.sha256 ? await prev.cache.match(abs(f.url)) : null;
-      if (hit) await cache.put(abs(f.url), hit);
+      if (hit && (await hashMatches(hit.clone(), f.sha256))) await cache.put(abs(f.url), hit);
       else todo.push(f);
     }
     const total = todo.reduce((n, f) => n + f.size, 0);
@@ -72,6 +85,11 @@ async function precacheAll() {
     for (const f of todo) {
       const res = await fetch(abs(f.url), { cache: "reload" });
       if (!res.ok) throw new Error(`download failed: ${f.url} ${res.status}`);
+      // A 200 is not enough (#171): only bytes matching the manifest hash
+      // may enter the copy that will be reported ready.
+      if (!(await hashMatches(res.clone(), f.sha256))) {
+        throw new Error(`download hash mismatch: ${f.url}`);
+      }
       await cache.put(abs(f.url), res);
       done += f.size;
       await broadcast({
