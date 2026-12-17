@@ -1019,6 +1019,48 @@ try {
     await page.close();
   }
 
+  // 2e1. Mixed cache: a cached older page can lack the week/episodes elements
+  // this script writes. Remove them, then let the demo tick and My week render;
+  // the renders that follow the missing elements must still land, with no error.
+  // This replaces the progress.test.mjs check that read app.js as text.
+  {
+    const { page, errors } = await newPage(browser);
+    await page.goto(`${base}app/${bust}`);
+    await page.click("#start-demo");
+    await page.waitForTimeout(1500);
+    const removed = await page.evaluate(() => {
+      const ids = [
+        "good-today-label",
+        "today-slouch-events",
+        "today-slouch-label",
+        "today-good-runs",
+        "day-list",
+        "best-days",
+        "best-days-list",
+        "best-days-note",
+      ];
+      for (const id of ids) document.getElementById(id)?.remove();
+      return ids.every((id) => !document.getElementById(id));
+    });
+    await page.waitForTimeout(2000); // the demo tick renders stats without the removed elements
+    await page.evaluate(() => {
+      document.getElementById("settings-btn").click();
+      document.getElementById("row-week").click();
+    });
+    await page.waitForTimeout(500);
+    const after = await page.evaluate(() => ({
+      weekStats: document.getElementById("week-stats").childElementCount,
+      bestDaysGone: !document.getElementById("best-days"),
+    }));
+    check(
+      "mixed cache: My week still renders its stats without the newer elements",
+      removed && after.weekStats > 0 && after.bestDaysGone,
+      after,
+    );
+    check("mixed cache: no page errors", errors.length === 0, errors);
+    await page.close();
+  }
+
   // 2e. Issues #38, #39, #46: first-run guide, controls gated on tracking,
   // 320 px reflow, banner and label semantics, optional P shortcut, focus.
   {
