@@ -252,7 +252,6 @@ let savedCalVersion = engine.calibration.version;
 // -- audio --------------------------------------------------------------------
 
 let audioCtx = null;
-const custom = { bad: null, good: null }; // AudioBuffers
 
 function ensureAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -289,14 +288,6 @@ function tones(freqs, seconds, harmonics = null) {
   });
 }
 
-function playBuffer(buffer) {
-  const ac = ensureAudio();
-  const src = ac.createBufferSource();
-  src.buffer = buffer;
-  src.connect(ac.destination);
-  src.start();
-}
-
 // A falling "uh-oh" reminder (E5 -> B-flat 4, a tritone
 // down, reedy odd harmonics) and a rising C-major arpeggio reward.
 const BAD_HARMONICS = [
@@ -304,19 +295,15 @@ const BAD_HARMONICS = [
   [3, 0.35],
   [5, 0.15],
 ];
-// An uploaded sound wins, then the chosen pack (clean by default).
+// The chosen pack plays (clean by default).
 const playBad = () =>
-  custom.bad
-    ? playBuffer(custom.bad)
-    : settings.soundPack === "spooky"
-      ? playSpooky(ensureAudio(), "bad")
-      : tones([659.25, 466.16], [0.18, 0.42], BAD_HARMONICS);
+  settings.soundPack === "spooky"
+    ? playSpooky(ensureAudio(), "bad")
+    : tones([659.25, 466.16], [0.18, 0.42], BAD_HARMONICS);
 const playGood = () =>
-  custom.good
-    ? playBuffer(custom.good)
-    : settings.soundPack === "spooky"
-      ? playSpooky(ensureAudio(), "good")
-      : tones([523.25, 659.25, 783.99, 1046.5], [0.2, 0.2, 0.2, 0.2]);
+  settings.soundPack === "spooky"
+    ? playSpooky(ensureAudio(), "good")
+    : tones([523.25, 659.25, 783.99, 1046.5], [0.2, 0.2, 0.2, 0.2]);
 
 // -- voice --------------------------------------------------------------------
 // Default: clips pre-rendered with Kokoro-82M (docs/app/voice, see
@@ -506,12 +493,9 @@ function fire(nudge, cue) {
     // Spoken praise rides on "Chime + voice": after the arpeggio (~0.8 s).
     if (praise && settings.spokenPraise && settings.mode === "chime_and_voice") {
       clearTimeout(praiseTimer);
-      praiseTimer = setTimeout(
-        () => {
-          if (rules().praise) speak(praise); // a break may have started since
-        },
-        custom.good ? 400 : 850,
-      );
+      praiseTimer = setTimeout(() => {
+        if (rules().praise) speak(praise); // a break may have started since
+      }, 850);
     }
   }
 }
@@ -1390,7 +1374,7 @@ function fireMilestone(minute) {
   playGood();
   if (settings.spokenPraise && settings.mode === "chime_and_voice") {
     const line = nextPraise();
-    setTimeout(() => speak(line), custom.good ? 400 : 850);
+    setTimeout(() => speak(line), 850);
   }
 }
 
@@ -2321,7 +2305,6 @@ $("breathe-with-me").addEventListener("click", () => {
 });
 
 // -- Help & more sub-page: sounds and voice, coaching level, offline copy -------------------
-const PACK_NAME = { clean: "Clean", spooky: "Spooky" };
 /** Voices to step through: the recorded ones, then the best few system voices. */
 function voiceChoices() {
   return [...kokoroVoices().map((id) => KOKORO + id), ...voices.slice(0, 4).map((v) => v.name)];
@@ -2331,7 +2314,8 @@ function voiceName(v) {
   return v ? `${v} (system)` : "None";
 }
 function renderMore() {
-  setRowValue("sound-pack", settings.soundPack, PACK_NAME[settings.soundPack] || settings.soundPack);
+  $("sound-pack").dataset.options = Object.keys(SOUND_PACKS).join(",");
+  setRowValue("sound-pack", settings.soundPack, SOUND_PACKS[settings.soundPack] || settings.soundPack);
   const v = selectedVoice();
   $("voice-pick").dataset.options = voiceChoices().join(",");
   setRowValue("voice-pick", v, voiceName(v));
@@ -2754,7 +2738,6 @@ function bugReportUrl() {
     `- Mode: ${settings.mode} | specific cues: ${settings.specificCues} | spoken praise: ${settings.spokenPraise}`,
     `- Voice: ${selectedVoice() || "none"}${v ? ` | system fallback ${v.name} (${v.lang})` : ""} | ${voices.length} system voices | clips ${clipManifest ? "loaded" : "missing"}`,
     `- Calibration: good ${cal.good ? "recorded" : "no"}, slouch ${cal.bad ? "recorded" : "no"}, needle ${cal.calibrated ? "calibrated" : "default"}`,
-    `- Custom sounds: bad ${custom.bad ? "yes" : "no"}, good ${custom.good ? "yes" : "no"}`,
     `- Reminders this session: ${reminderCount}`,
     `- Help opened this session: ${helpOpens}`,
     `- Load marks (ms): ${JSON.stringify(loadMarks)}`,
