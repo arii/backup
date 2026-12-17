@@ -1664,6 +1664,85 @@ try {
       await noGL.close();
     }
   }
+  // 4g. Issue #170: a MoveNet detector that fails warm-up must be discarded
+  // together with its cached preload wrapper, so Try again builds a second
+  // detector instead of reusing the failed one.
+  {
+    const retryGL = await chromium.launch({
+      args: [
+        "--disable-3d-apis",
+        "--use-fake-ui-for-media-stream",
+        "--use-fake-device-for-media-stream",
+        ...(y4m ? [`--use-file-for-fake-video-capture=${y4m}`] : []),
+      ],
+    });
+    try {
+      const { page, errors } = await newPage(retryGL);
+      await page.addInitScript(() => {
+        const kinds = [HTMLCanvasElement, typeof OffscreenCanvas !== "undefined" ? OffscreenCanvas : null];
+        for (const C of kinds.filter(Boolean)) {
+          const orig = C.prototype.getContext;
+          C.prototype.getContext = function (type, ...rest) {
+            return /webgl/i.test(type) ? null : orig.call(this, type, ...rest);
+          };
+        }
+      });
+      // Fail only the first detector's first inference (the warm-up call).
+      await page.route(/movenet_bundle\.mjs/, async (route) => {
+        const res = await route.fetch();
+        let body = await res.text();
+        const marker = "export{Jr as SupportedModels,EZ as createDetector,";
+        if (body.includes(marker)) {
+          body = body.replace(
+            marker,
+            "const __wrappedCreateDetector=async(...args)=>{const d=await EZ(...args);" +
+              "window.__moveNetDetectors=(window.__moveNetDetectors||0)+1;" +
+              "if(window.__moveNetDetectors===1){const origEstimate=d.estimatePoses.bind(d);let thrown=false;" +
+              "d.estimatePoses=async(...a)=>{if(!thrown){thrown=true;throw new Error('injected first-detector failure');}" +
+              "return origEstimate(...a);};}return d;};" +
+              "export{Jr as SupportedModels,__wrappedCreateDetector as createDetector,",
+          );
+        }
+        await route.fulfill({ response: res, body, contentType: "text/javascript" });
+      });
+      await page.goto(`${base}app/${bust}`);
+      await page.click("#start-camera");
+      await page.waitForFunction(() => document.getElementById("start-error").textContent !== "", null, {
+        timeout: 120000,
+      });
+      const firstTry = await page.evaluate(() => ({
+        detectors: window.__moveNetDetectors || 0,
+        error: document.getElementById("start-error").textContent,
+        button: document.getElementById("start-camera").textContent,
+      }));
+      check(
+        "no WebGL retry: first MoveNet warm-up failure stops the start with an error",
+        firstTry.detectors === 1 && firstTry.error !== "" && /try again/i.test(firstTry.button),
+        firstTry,
+      );
+      await page.click("#start-camera");
+      await page.waitForFunction(
+        () =>
+          getComputedStyle(document.getElementById("start-overlay")).display === "none" &&
+          document.getElementById("start-error").textContent === "",
+        null,
+        { timeout: 120000 },
+      );
+      const secondTry = await page.evaluate(() => ({
+        detectors: window.__moveNetDetectors || 0,
+        source: document.body.dataset.source || "",
+      }));
+      check(
+        "no WebGL retry: Try again builds a second MoveNet detector and starts tracking",
+        secondTry.detectors === 2 && secondTry.source === "webcam",
+        secondTry,
+      );
+      check("no WebGL retry: no page errors", errors.length === 0, errors);
+      await page.close();
+    } finally {
+      await retryGL.close();
+    }
+  }
   // 4c. Issue #51: consent gates the shoulder and breathing features. Since #96 the gate is
   // the Settings → Shoulders & breathing switch (shown here with revealAll) and the breath
   // check offered after Learn the cues.

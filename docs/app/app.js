@@ -2628,6 +2628,9 @@ function wrapMoveNet(detector) {
 function discardMoveNet(detector) {
   if (moveNetDetector !== detector) return;
   moveNetDetector = null;
+  // The cached preload resolved to a wrapper around this detector, so it must
+  // go too: otherwise a retry reuses the failed wrapper and never rebuilds.
+  if (preloaded?.kind === "movenet") preloaded = null;
   try {
     detector.dispose?.();
   } catch {
