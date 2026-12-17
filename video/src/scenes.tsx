@@ -167,7 +167,9 @@ export const Webcam: React.FC<{ p: VideoProps }> = ({ p }) => {
             Tilt it and it notices: <b style={{ color: color.warn }}>{w.cue}.</b>
           </>
         ) : null}{" "}
-        <span style={{ color: color.muted, fontSize: 30 }}>(Cartoon figure drawn for the camera feed; it leans 12&deg; a few seconds in. No real person.)</span>
+        <span style={{ color: color.muted, fontSize: 30 }}>
+          (Cartoon figure drawn for the camera feed; it leans 12&deg; a few seconds in. No real person.)
+        </span>
       </Caption>
     </FootageScene>
   );
