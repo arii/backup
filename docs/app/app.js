@@ -3752,7 +3752,7 @@ $("progress-export").addEventListener("click", () => {
 $("progress-delete").addEventListener("click", () => {
   if (
     !window.confirm(
-      "Delete all BackUp data stored in this browser (settings, calibration, daily totals, tests, uploaded sounds and the offline copy)? This cannot be undone.",
+      "Delete all BackUp data stored in this browser (settings, calibration, daily totals, tests and the offline copy)? This cannot be undone.",
     )
   )
     return;
