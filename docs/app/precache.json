@@ -1,6 +1,6 @@
 {
-  "version": "fc0bb1bc28b7f0c3",
-  "totalBytes": 33483218,
+  "version": "2f25a33e9606a6fc",
+  "totalBytes": 33486887,
   "files": [
     {
       "url": "activity.js",
@@ -9,8 +9,8 @@
     },
     {
       "url": "app.js",
-      "size": 150566,
-      "sha256": "3043f97acb6fa89cd109e9ebde81f3538113a585ce651ee813f05bf55c3ee497"
+      "size": 151445,
+      "sha256": "7b9d8af768bbb1121ac0929327d82b8f40d63d39a2789a4b6d83f25aad399d13"
     },
     {
       "url": "breaks.js",
@@ -94,8 +94,8 @@
     },
     {
       "url": "progress.js",
-      "size": 19527,
-      "sha256": "63c72784432c5190476cc40a7b63dcca602d7b2be331b47026eb0580dbab68d2"
+      "size": 22317,
+      "sha256": "78ce08cb798402008caddbee46ca943ded6961887b9db41400a7d12e6857d775"
     },
     {
       "url": "prompts.js",

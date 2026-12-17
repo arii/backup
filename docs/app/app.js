@@ -48,6 +48,7 @@ import {
   dayKeyFor,
   exportJson,
   IMPORT_MAX_BYTES,
+  mergeStoreForSave,
   migrateStore,
   PROGRESS,
   countEpisodes,
@@ -166,13 +167,25 @@ function loadStore() {
   }
 }
 const store = loadStore();
+// Load-time baseline for merge-on-save (#169): an untouched tab must not
+// overwrite newer progress another tab saved after this tab loaded. Taken
+// before migration so migrated fields (schema, dayKeyCutover) count as
+// this tab's changes and are persisted by the first save.
+let storeBase = JSON.parse(JSON.stringify(store));
 migrateStore(store); // schema 2: day keys are local dates from now on (old UTC keys stay as they are)
 if (store.firstRunDone) store.setupDone = true; // set up before the sequence existed: nothing to show again
 let deleted = false; // "Delete my data" ran: never write the store back
 function save() {
   if (deleted) return;
   try {
-    localStorage.setItem(STORE, JSON.stringify(store));
+    const merged = mergeStoreForSave(loadStore(), store, storeBase);
+    localStorage.setItem(STORE, JSON.stringify(merged));
+    // The written record is the new baseline: later saves diff against
+    // it, so this tab's own deletions and the other tab's fields are
+    // not mistaken for fresh changes (#169).
+    for (const key of Object.keys(store)) if (!(key in merged)) delete store[key];
+    Object.assign(store, merged);
+    storeBase = JSON.parse(JSON.stringify(merged));
   } catch {
     /* quota: keep in memory */
   }
@@ -3605,6 +3618,7 @@ function finishImport(mode) {
   if (pendingImport) {
     applyImport(store, pendingImport, mode);
     save();
+    storeBase = JSON.parse(JSON.stringify(store)); // the imported state is the new baseline (#169)
     $("progress-msg").textContent =
       mode === "replace" ? "Replaced your progress with the file." : "Merged the file into your progress.";
     renderProgress();
