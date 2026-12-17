@@ -1219,6 +1219,40 @@ try {
     await page.close();
   }
 
+  // 2d3. Model download failure: the main model and the MoveNet fallback both
+  // fail with HTTP 500, so start-up must stop, mark a step failed, name the
+  // failed file in the error, and offer a retry. This replaces the fake-fetch
+  // HTTP-error case that loading.test.mjs used to run against a stand-in.
+  {
+    const { page } = await newPage(browser);
+    await page.route(/pose_landmarker_lite\.task|vendor\/movenet\//, (route) =>
+      route.fulfill({ status: 500, body: "e2e failure" }),
+    );
+    await page.goto(`${base}app/${bust}`);
+    await page.click("#start-camera");
+    await page.waitForFunction(() => document.getElementById("start-error").textContent !== "", null, {
+      timeout: 60000,
+    });
+    const state = await page.evaluate(() => ({
+      error: document.getElementById("start-error").textContent,
+      stepsHidden: document.getElementById("load-steps").hidden,
+      steps: [...document.querySelectorAll("#load-steps li")].map((li) => `${li.dataset.step}:${li.className}`),
+      button: document.getElementById("start-camera").textContent,
+    }));
+    check(
+      "model download failure: error names a failed file and its HTTP status",
+      /Could not start: .+: HTTP 500/.test(state.error),
+      state,
+    );
+    check(
+      "model download failure: a step is marked failed and the list stays visible",
+      !state.stepsHidden && state.steps.some((s) => s.endsWith(":failed")),
+      state,
+    );
+    check("model download failure: retry is offered", state.button === "Try again", state);
+    await page.close();
+  }
+
   // 2b. Praise, voice choice, pause and bug report, on the demo with an 8x
   // clock (so the 20 s first praise lands inside the demo's 20 s good half)
   // and a recording speechSynthesis stub with a robotic and a natural voice.

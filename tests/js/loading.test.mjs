@@ -73,13 +73,6 @@ test("unknown sizes fall back to Content-Length, then to bytes received", async 
   assert.deepEqual(noLen.at(-1), [300, 300], "exact once finished");
 });
 
-test("an HTTP error rejects with the file name", async () => {
-  await assert.rejects(
-    downloadAll(["https://x/missing.task"], () => {}, { fetchImpl: fakeFetch({}), sizes: new Map() }),
-    /missing\.task: HTTP 404/,
-  );
-});
-
 test("mb formatting", () => {
   assert.equal(mb(5_777_746), "5.8");
   assert.equal(mb(15_201_732), "15");
