@@ -160,15 +160,16 @@ export const Webcam: React.FC<{ p: VideoProps }> = ({ p }) => {
       <Clip src={w.src} fromSec={from} />
       {remindAt !== null && remindAt >= 0 && remindAt < 10 ? <Sound file="chime.wav" atSec={remindAt} /> : null}
       <Caption accent={color.good}>
-        The real pose model on a drawn stand-in. Tilt it and it notices
-        {w.reminder !== null ? (
+        The real pose model on a drawn stand-in.
+        {remindAt !== null && remindAt >= 0 && remindAt < 10 ? (
           <>
-            : <b style={{ color: color.warn }}>{w.cue}.</b>
+            {" "}
+            Tilt it and it notices: <b style={{ color: color.warn }}>{w.cue}.</b>
           </>
-        ) : (
-          "."
-        )}{" "}
-        <span style={{ color: color.muted, fontSize: 30 }}>(MediaPipe sample photo, tilted 12&deg;. Apache-2.0.)</span>
+        ) : null}{" "}
+        <span style={{ color: color.muted, fontSize: 30 }}>
+          (Cartoon figure drawn for the camera feed; it leans 12&deg; a few seconds in. No real person.)
+        </span>
       </Caption>
     </FootageScene>
   );

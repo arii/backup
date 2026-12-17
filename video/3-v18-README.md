@@ -2,7 +2,13 @@
 
 The delivered main video is `1-backup-main-v18.mp4`: 65.9 seconds, 1920 x 1080, 30 fps. No social cut is included. This is the original delivered render, not a new render.
 
-`2-backup-v18-editable-source.zip` contains the matching 36-file Remotion project, including the raw app capture, narration, music, chime and illustrated camera input. Extract it into a separate directory, then run `npm ci`, `npm run restore-footage`, and `npm run render`. Node requirements are in its package.json; restoration also requires FFmpeg. The technical composition ID remains `BackUpDemo`.
+The matching 36-file editable source, `2-backup-v18-editable-source.zip`, is not in the current checkout; it was removed in commit `4abf445`. Retrieve it from this repository's history (added in `c52915b`), then extract it into a separate directory and run `npm ci`, `npm run restore-footage`, and `npm run render`:
+
+```bash
+git show c52915b:video/2-backup-v18-editable-source.zip > /tmp/2-backup-v18-editable-source.zip
+```
+
+The archive contains the Remotion project, including the raw app capture, narration, music, chime and illustrated camera input. Node requirements are in its package.json; restoration also requires FFmpeg. The technical composition ID remains `BackUpDemo`. Without that retrieval step, this checkout is render-only for v18: it holds the delivered MP4 and this document, not the editable source.
 
 The existing parent video project is preserved. This archive keeps the final v18 timeline, source offsets and assets together without mixing them with older scripts or captures. Its optional SVG generator has an editing-environment-specific sharp import and output path, already documented in the archived README. It is not required for restoration or rendering. Legacy props remain for source fidelity.
 
