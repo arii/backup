@@ -2259,6 +2259,43 @@ try {
         dir.green > dir.red && dir.needleFlipped,
         dir,
       );
+      // Demo avatar (browser behavior replacing source-shape checks, #164):
+      // both layers load and stack head above body on the stage.
+      // The demo pose eases into a slouch on a 20 s cycle; wait for the head
+      // layer to actually move with it (pinning follows the ear landmarks).
+      const headTop0 = await page.evaluate(() => parseFloat(document.getElementById("demo-avatar-head").style.top));
+      const moved = await page
+        .waitForFunction(
+          (t0) => Math.abs(parseFloat(document.getElementById("demo-avatar-head").style.top) - t0) > 5,
+          headTop0,
+          { timeout: 45000 },
+        )
+        .then(() => true)
+        .catch(() => false);
+
+      const avatar = await page.evaluate(() => {
+        const layer = (id) => {
+          const el = document.getElementById(id);
+          return {
+            hidden: el.hidden,
+            loaded: el.complete && el.naturalWidth > 0,
+            top: parseFloat(el.style.top),
+            width: parseFloat(el.style.width),
+          };
+        };
+        return { head: layer("demo-avatar-head"), body: layer("demo-avatar-body") };
+      });
+      check(
+        "demo avatar: layers load aligned and the head tracks the pose",
+        !avatar.head.hidden &&
+          !avatar.body.hidden &&
+          avatar.head.loaded &&
+          avatar.body.loaded &&
+          Math.abs(avatar.head.width - avatar.body.width) < 2 &&
+          Math.abs(avatar.head.top - avatar.body.top) < 8 &&
+          moved,
+        { ...avatar, moved },
+      );
       // Stop demo: back to the start screen, and the demo can be entered again.
       await page.click("#stop-demo");
       const stopped = await page.evaluate(() => ({
