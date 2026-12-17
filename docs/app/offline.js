@@ -36,6 +36,11 @@ export function isOfflineReady(precache, cachedUrls, storedVersion) {
   return storedVersion === precache.version && missingFiles(precache, cachedUrls).length === 0;
 }
 
+/** Registrations that belong to this app: same worker scope only, never a sibling app's. */
+export function ownRegistrations(registrations, appScope) {
+  return registrations.filter((r) => r.scope === appScope);
+}
+
 /** Percent 0..100 of bytes downloaded, never reaching 100 until done is true. */
 export function progressPercent(doneBytes, totalBytes, done = false) {
   if (done) return 100;
