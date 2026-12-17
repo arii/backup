@@ -92,16 +92,27 @@ export function mergeStoreForSave(fresh, mine, base) {
     if (key === "days") continue;
     if (!same(mineObj[key], baseObj[key])) merged[key] = mineObj[key];
   }
+  // Fields this tab deleted since baseline are removed too, unless
+  // another tab changed them in the meantime.
+  for (const key of Object.keys(baseObj)) {
+    if (key === "days" || key in mineObj) continue;
+    if (same(from[key], baseObj[key])) delete merged[key];
+  }
   const fromDays = from.days && typeof from.days === "object" ? from.days : {};
   const mineDays = mineObj.days && typeof mineObj.days === "object" ? mineObj.days : {};
   const baseDays = baseObj.days && typeof baseObj.days === "object" ? baseObj.days : {};
   const dayKeys = new Set([...Object.keys(fromDays), ...Object.keys(mineDays)]);
-  if (dayKeys.size) {
+  // Carry the days map whenever either side has the key, even empty:
+  // callers index store.days[...] unconditionally after a save.
+  if (dayKeys.size || "days" in mineObj || "days" in from) {
     const days = {};
     for (const day of dayKeys) {
       const f = fromDays[day];
       const m = mineDays[day];
       if (!m) {
+        // Deleted by this tab (e.g. import-replace): drop it unless
+        // another tab changed it since this tab's baseline.
+        if (day in baseDays && same(f, baseDays[day])) continue;
         days[day] = f;
         continue;
       }

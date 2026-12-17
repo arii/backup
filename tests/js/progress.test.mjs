@@ -242,6 +242,24 @@ test("mergeStoreForSave: two tabs' tracked time adds up without double-counting 
   assert.deepEqual(merged.days["2026-04-10"], { good: 280, bad: 25, best: 45 });
 });
 
+test("mergeStoreForSave: an empty days map survives the merge (#169)", () => {
+  assert.deepEqual(mergeStoreForSave({}, { days: {} }, {}), { days: {} });
+});
+
+test("mergeStoreForSave: a field this tab deleted is withdrawn, not resurrected (#169)", () => {
+  const base = { consent: { version: 1, at: "2026-04-10T00:00:00Z" }, sound: "chime" };
+  const mine = { sound: "chime" }; // consent switched off in this tab
+  const fresh = JSON.parse(JSON.stringify(base)); // as this tab last wrote it
+  assert.deepEqual(mergeStoreForSave(fresh, mine, base), { sound: "chime" });
+});
+
+test("mergeStoreForSave: a deletion loses to another tab's newer change (#169)", () => {
+  const base = { theme: "light" };
+  const mine = {}; // this tab deleted theme
+  const fresh = { theme: "dark" }; // another tab changed it after baseline
+  assert.deepEqual(mergeStoreForSave(fresh, mine, base), { theme: "dark" });
+});
+
 test("mergeStoreForSave: a tab's own new day survives a fresher store without it (#169)", () => {
   const base = {};
   const mine = { days: { "2026-04-10": { good: 5, bad: 0 } } };

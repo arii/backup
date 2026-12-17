@@ -176,7 +176,14 @@ let deleted = false; // "Delete my data" ran: never write the store back
 function save() {
   if (deleted) return;
   try {
-    localStorage.setItem(STORE, JSON.stringify(mergeStoreForSave(loadStore(), store, storeBase)));
+    const merged = mergeStoreForSave(loadStore(), store, storeBase);
+    localStorage.setItem(STORE, JSON.stringify(merged));
+    // The written record is the new baseline: later saves diff against
+    // it, so this tab's own deletions and the other tab's fields are
+    // not mistaken for fresh changes (#169).
+    for (const key of Object.keys(store)) if (!(key in merged)) delete store[key];
+    Object.assign(store, merged);
+    storeBase = JSON.parse(JSON.stringify(merged));
   } catch {
     /* quota: keep in memory */
   }
