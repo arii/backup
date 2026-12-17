@@ -74,8 +74,8 @@ function ghost(ac) {
 }
 
 export const SOUND_PACKS = {
-  clean: "Clean (default)",
-  spooky: "Spooky: Reaper bell and ghost",
+  clean: "Clean",
+  spooky: "Spooky",
 };
 
 /** Plays the spooky sound for kind "bad" or "good" on the given AudioContext. */

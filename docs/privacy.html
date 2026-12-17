@@ -53,7 +53,6 @@
     <li>usage counts for the sponsor prompt (number of sessions, the first day you used the app, and how often the prompt was shown or dismissed), triggered by these local counts only and never sent anywhere;</li>
     <li>if you opt in to the shoulder and breathing features, a dated consent record (version and date);</li>
     <li>if you switch on <b>Share my weekly score</b>, a dated consent record and the nickname you chose;</li>
-    <li>any custom sound files you upload, stored as base64 data.</li>
   </ul>
   <p><b>Make available offline</b> (Settings, under <b>Help &amp; more</b>) is opt-in: nothing is stored until you press it. If you do, the browser keeps a copy of the app's own files (code, the pose models, voice clips, about 32 MB) in its cache storage, managed by a service worker. It holds no video, images or measurements. <b>Remove offline copy</b> or <b>Delete my data</b> removes it. No service worker is installed unless you press the button. Like any website, your browser may keep the pose model in its normal HTTP cache after you start the app, and also after you point at, focus or press the "Open the app" link, even if you never start it. This is not the Offline mode and holds no video.</p>
   <p>To remove it all, open the app, then use <b>Delete my data</b> in Settings, under <b>My week</b> (this also removes any offline copy). You can also clear this site's data in your browser settings. Nothing is stored in cookies.</p>
@@ -82,7 +81,7 @@
   <p>None. BackUp sets no cookies and runs no analytics, advertising or tracking scripts.</p>
 
   <h2 id="bug-report">What a bug report shares</h2>
-  <p><b>Report a bug</b> opens a pre-filled issue on GitHub, in a <b>public</b> repository. Nothing is sent until you press Submit on github.com, and you can edit or delete any line first. The diagnostics contain your browser user agent, language, screen size, whether WebGL works and its version (not your GPU model), the app's state and settings, whether calibration exists, and the last few error messages with URLs and file paths removed. They never contain video, images, landmarks or your uploaded sounds.</p>
+  <p><b>Report a bug</b> opens a pre-filled issue on GitHub, in a <b>public</b> repository. Nothing is sent until you press Submit on github.com, and you can edit or delete any line first. The diagnostics contain your browser user agent, language, screen size, whether WebGL works and its version (not your GPU model), the app's state and settings, whether calibration exists, and the last few error messages with URLs and file paths removed. They never contain video, images or landmarks.</p>
 
   <h2 id="about">About and safety</h2>
   <p>BackUp is a general wellness reminder, not a medical device, and it doesn't diagnose or treat any condition. It also doesn't promise results: a nudge to sit up is a nudge, not a cure. Don't hold a rigid posture, move around often, and if something hurts, stop and see a health professional. If you have an existing back, neck or shoulder condition, are pregnant, or are recovering from an injury, check with a professional first. The relax panel and breath check are gentle prompts. Stop if anything hurts.</p>
