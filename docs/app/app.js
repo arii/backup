@@ -66,6 +66,7 @@ import {
   META_URL,
   offlineMessage,
   offlineState,
+  ownRegistrations,
   progressPercent,
 } from "./offline.js";
 import { addWater, DEMO_DONE, demoAt, demoLength, demoStaticText, toolSafety } from "./wellness.js";
@@ -3751,13 +3752,18 @@ $("progress-export").addEventListener("click", () => {
 $("progress-delete").addEventListener("click", () => {
   if (
     !window.confirm(
-      "Delete all BackUp data stored in this browser (settings, calibration, daily totals, tests, uploaded sounds and the offline copy)? This cannot be undone.",
+      "Delete all BackUp data stored in this browser (settings, calibration, daily totals, tests and the offline copy)? This cannot be undone.",
     )
   )
     return;
   deleted = true; // stop any pending save from writing it back
-  clearStoredData(localStorage);
-  removeOfflineCopy().finally(() => location.reload());
+  const cleared = clearStoredData(localStorage);
+  removeOfflineCopy().then((removed) => {
+    if (cleared && removed) location.reload();
+    else
+      $("progress-msg").textContent =
+        "Some BackUp data could not be removed. Clear this site's data in your browser settings, then reload the page.";
+  });
 });
 
 // ---- Offline mode (opt-in; sw.js caches the files listed in precache.json) ----
@@ -3784,13 +3790,19 @@ function renderOffline() {
   $("offline-fill").style.width = `${offline.percent}%`;
 }
 
+/** Remove only this app's worker and caches. Returns true only when both are verified gone. */
 async function removeOfflineCopy() {
-  if (!offlineSupported) return;
+  if (!offlineSupported) return true;
+  const appScope = new URL("./", location.href).href;
   try {
-    for (const reg of await navigator.serviceWorker.getRegistrations()) await reg.unregister();
-    for (const k of await caches.keys()) if (k.startsWith("posture-guard-")) await caches.delete(k);
+    for (const reg of ownRegistrations(await navigator.serviceWorker.getRegistrations(), appScope))
+      await reg.unregister();
+    for (const k of await caches.keys()) if (k.startsWith(CACHE_PREFIX)) await caches.delete(k);
+    const workerGone = ownRegistrations(await navigator.serviceWorker.getRegistrations(), appScope).length === 0;
+    const cachesGone = !(await caches.keys()).some((k) => k.startsWith(CACHE_PREFIX));
+    return workerGone && cachesGone;
   } catch {
-    /* nothing more to remove */
+    return false;
   }
 }
 
@@ -3886,7 +3898,14 @@ $("offline-enable").addEventListener("click", async () => {
 });
 
 $("offline-remove").addEventListener("click", async () => {
-  await removeOfflineCopy();
+  const removed = await removeOfflineCopy();
+  if (!removed) {
+    offline.error = true;
+    renderOffline();
+    $("offline-status").textContent =
+      "The offline copy could not be fully removed. Clear this site's data in your browser settings to finish.";
+    return;
+  }
   offline.ready = false;
   offline.registered = false;
   offline.stale = false;

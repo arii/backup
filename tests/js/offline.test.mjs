@@ -13,6 +13,7 @@ import {
   missingFiles,
   offlineMessage,
   offlineState,
+  ownRegistrations,
   progressPercent,
 } from "../../docs/app/offline.js";
 import { buildPrecache, checkPrecache, withVersion } from "../../scripts/gen-precache.mjs";
@@ -25,6 +26,14 @@ test("ready needs every file and the matching version", () => {
   assert.equal(isOfflineReady(pre, ["a.js", "b.js"], "v0"), false);
   assert.equal(isOfflineReady(pre, ["a.js", "b.js"], null), false);
   assert.deepEqual(missingFiles(pre, ["b.js"]), ["a.js"]);
+});
+
+test("offline removal only targets this app's registration scope", () => {
+  const app = { scope: "https://example.test/app/" };
+  const sibling = { scope: "https://example.test/app/index.html" };
+  const other = { scope: "https://example.test/other/" };
+  assert.deepEqual(ownRegistrations([app, sibling, other], app.scope), [app]);
+  assert.deepEqual(ownRegistrations([], app.scope), []);
 });
 
 test("progress never shows 100 before done", () => {
