@@ -1755,6 +1755,31 @@ try {
       await retryGL.close();
     }
   }
+  // 4h. Issue #159: Delete my data is reachable from Settings on the first
+  // visit, before any tracking, and a reload does not restore the data.
+  {
+    const { page, errors } = await newPage(browser, { fresh: true });
+    page.on("dialog", (d) => d.accept());
+    await page.goto(`${base}app/${bust}`);
+    await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem("posture-guard:v1") || "{}");
+      s.soundPack = "spooky";
+      localStorage.setItem("posture-guard:v1", JSON.stringify(s));
+      document.getElementById("settings-btn").click();
+    });
+    await page.waitForTimeout(300);
+    const reachable = await page.evaluate(() => {
+      const el = document.getElementById("settings-delete");
+      return !!el && el.offsetParent !== null;
+    });
+    check("first visit: Delete my data is visible in Settings before starting", reachable, reachable);
+    await page.click("#settings-delete");
+    await page.waitForTimeout(1200); // delete verifies, then reloads
+    const after = await page.evaluate(() => localStorage.getItem("posture-guard:v1") || "");
+    check("first visit: deleted data stays deleted after reload", !after.includes("spooky"), after.slice(0, 120));
+    check("first visit delete: no page errors", errors.length === 0, errors);
+    await page.close();
+  }
   // 4c. Issue #51: consent gates the shoulder and breathing features. Since #96 the gate is
   // the Settings → Shoulders & breathing switch (shown here with revealAll) and the breath
   // check offered after Learn the cues.
