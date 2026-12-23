@@ -1895,9 +1895,12 @@ function render(out, landmarks) {
   }
   renderGaugeStatus(view.zone, held || activity.inGrace(clockS()) || practice ? null : out.hold, out.transition.nudge);
   // #105/#110: the specific cue while slipping or slouching, so the offending angle is
-  // named on the main screen, not only inside Learn the cues.
+  // named on the main screen, not only inside Learn the cues. While the reminder pill on
+  // the video is up it already says so, and the line waits (one cue at a time, #98).
+  const pillUp = banner.classList.contains("show") && !banner.matches(".positive, .relax");
   const cueLine = $("gauge-cue");
-  const cueVisible = !held && !test && !practice && out.cue && (view.zone === "drift" || view.zone === "bad");
+  const cueVisible =
+    !held && !test && !practice && out.cue && !pillUp && (view.zone === "drift" || view.zone === "bad");
   cueLine.hidden = !cueVisible;
   if (cueVisible) cueLine.textContent = CUE_SHORT[out.cue.metric] || "Sit up";
   drawSkeleton(landmarks, held ? ZONE_COLOR.none : view.color);

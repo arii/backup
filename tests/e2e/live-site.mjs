@@ -402,6 +402,7 @@ try {
           bar: bar.hidden ? "none" : bar.classList.contains("warn") ? "amber" : "green",
           fill: Number(bar.getAttribute("aria-valuenow")),
           barText: bar.textContent.trim(),
+          gaugeCue: document.getElementById("gauge-cue").hidden ? "" : document.getElementById("gauge-cue").textContent,
           banner: document.getElementById("banner").classList.contains("show")
             ? document.getElementById("banner").textContent
             : "",
@@ -475,7 +476,8 @@ try {
         slouched.bar === "none" &&
         !slouched.praise &&
         /^(Tuck your chin|Level your head|Level your shoulders|Sit up straight|Sit up)$/.test(slouched.banner) &&
-        slouched.bannerColor === "red",
+        slouched.bannerColor === "red" &&
+        slouched.gaugeCue === "",
       slouched,
     );
     await shot("06-slouched");
