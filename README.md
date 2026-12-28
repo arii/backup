@@ -139,7 +139,8 @@ badge reads **PERSON TOO FAR** or **PERSON TOO CLOSE**.
 
 Leave the desk and after about 2 s with no pose the state becomes **NO PERSON**
 (silent). Reminders never fire on bad data: if landmark confidence drops or you sit
-out of frame range, the badge reads **UNRELIABLE** and the app stays silent. A
+out of frame range, the badge reads **UNRELIABLE** and the app stays silent. Once
+tracking has been back for about 1 s with no slouch building, it returns to **GOOD**. A
 garbled frame (NaN/inf landmarks) is ignored: the state holds and no streak or timer
 resets.
 
