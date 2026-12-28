@@ -96,6 +96,8 @@ FrameSource ──> PoseDetector ──> score_pose ──> PostureStateMachine 
 
 State mapping: `NO_POSE` feeds the no-person timer; `NON_FINITE` holds everything;
 all other reasons -> `UNRELIABLE` (streak dropped, baseline and calibration kept).
+`UNRELIABLE` ends as `GOOD` after `good_confirm_s` of scored frames with no bad streak
+sustaining, so a pose in the hysteresis band cannot hold it.
 
 ## Smoothing window fix
 `_prune_history` keeps every sample newer than `now - smoothing_window_s` plus the
