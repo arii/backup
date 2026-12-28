@@ -83,6 +83,6 @@ These need the owner's accounts, hardware or voice, so an agent cannot do them. 
   7. Try "Test me" (silent) for a minute: no sounds or banners.
   8. Click Delete my data and reload: progress and consent are gone.
   Note any wrong cue, then file it with the Report a bug link.
-- [ ] **Demo video.** The Remotion render uses a drawn stand-in for the webcam scene. Add your own webcam clip (your own likeness, with your consent) and a voiceover, render, upload to YouTube.
+- [x] **Demo video.** Narrated Remotion cut [on YouTube](https://youtu.be/wo64y94Xm9k). It shows the app's demo figure, so no webcam clip was needed.
 - [x] **Devpost.** [Submitted Dec 4, 2026](https://devpost.com/software/backup-posture-to-die-for) in the Frankenstein category, with the [video](https://youtu.be/wo64y94Xm9k).
 - [ ] **Legal items** (see `docs/legal-checklist.md`): confirm the Remotion free licence applies to you, run the USPTO search, and book a lawyer review before any payment or store listing.

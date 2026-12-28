@@ -211,7 +211,7 @@ Items only the repository owner can do (from issue #30 and the license review):
 - [x] Repository default branch is `main` (verified 2026-11-23, see `LAUNCH.md`).
 - [ ] Check WebGL in your own Chrome (`chrome://gpu`) and open the live app once.
 - [ ] Run a manual test with a real webcam: record good posture, slouch, hear the voice.
-- [ ] Record the demo video voiceover and your own webcam clip, then replace the sample photo footage. See the likeness warning in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- [x] Demo video with voiceover: [on YouTube](https://youtu.be/wo64y94Xm9k). It shows the app's demo figure, so no webcam clip was needed.
 - [x] Replace the sample photo used by CI and the video (now a drawn cartoon figure, #65).
 - [ ] Confirm Remotion's free tier covers you, or buy a license.
 - [x] Submit on Devpost and add the YouTube link: [submitted Dec 4, 2026](https://devpost.com/software/backup-posture-to-die-for).
