@@ -5,9 +5,8 @@ name: live-site
 # MediaPipe bundle, WASM and model are loaded from docs/app/vendor/ and run.
 # It also asserts that no request leaves the site (no CDN, no model bucket).
 #
-# Target depends on the trigger:
-# - pushes to feature branches validate the candidate build served from the
-#   checkout, so PR checks cover not-yet-deployed changes;
+# It always checks the live site; ci.yml runs the same suite on the candidate
+# build of a pull request before merge (#163).
 # - pushes to main wait until GitHub Pages serves this commit's build (its
 #   landing, privacy and precache.json files match the checkout), then validate
 #   the live site. This replaces a workflow_run trigger on "pages build and
@@ -19,6 +18,7 @@ on:
   schedule:
     - cron: "17 6 * * 1"  # weekly: catches a broken deploy or missing vendored files
   push:
+    branches: [main]
     paths:
       - ".github/workflows/live-site.yml"
       - "tests/e2e/**"
@@ -35,6 +35,8 @@ jobs:
   live-site:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      BASE_URL: https://arii.github.io/backup/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,7 +45,7 @@ jobs:
       - name: Install Playwright Chromium
         timeout-minutes: 8
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.0
           npx playwright install --with-deps chromium
       - name: Build the fake camera feed
         # A cartoon figure drawn by scripts/make-fake-camera.mjs; no photo of
@@ -51,17 +53,8 @@ jobs:
         run: |
           node scripts/make-fake-camera.mjs person.y4m --seconds 3
           ls -la person.y4m
-      - name: Pick the target build
-        # Feature-branch pushes (PR checks) validate the candidate build from
-        # the checkout; main pushes, scheduled and manual runs, the live site.
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "BASE_URL=http://127.0.0.1:8123/" >> "$GITHUB_ENV"
-          else
-            echo "BASE_URL=https://arii.github.io/backup/" >> "$GITHUB_ENV"
-          fi
       - name: Wait for Pages to serve this commit
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         timeout-minutes: 15
         # Pages serves files byte for byte, so this commit is live once the
         # landing page, privacy page and app precache list (whose version
@@ -82,9 +75,6 @@ jobs:
           echo "Pages did not serve this commit within 15 minutes"; exit 1
       - name: Wait for the target app
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            (cd docs && nohup python3 -m http.server 8123 >/dev/null 2>&1 &)
-          fi
           ok=0
           for i in $(seq 1 30); do
             curl -fsS -o /dev/null "${BASE_URL}app/posture-core.js" && { ok=1; break; }

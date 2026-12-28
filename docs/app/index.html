@@ -257,6 +257,8 @@
   .score-bar { height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-top: 6px; }
   .score-bar div { height: 100%; width: 0; background: var(--good); transition: width 0.4s; }
   button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, #onboarding h3:focus-visible { outline: 2px solid #9ec5ff; outline-offset: 2px; }
+  /* Focused by script for screen readers; not a control, so no ring. */
+  #first-run-heading:focus-visible { outline: none; }
   .badge:focus-visible { outline: 2px solid #9ec5ff; outline-offset: 2px; }
   .badge.practice { background: #2c3a52; color: #b9cdf0; }
   .stage .overlay-msg { overflow-y: auto; justify-content: safe center; }
@@ -626,9 +628,9 @@
         <path d="M57 25.5 A 86 86 0 0 1 143 25.5" fill="none" stroke="#ffb340" stroke-width="14"/>
         <path d="M143 25.5 A 86 86 0 0 1 186 100" fill="none" stroke="#ff5c5c" stroke-width="14"/>
         </g>
-        <text x="159" y="70" text-anchor="middle" font-size="9" fill="#8b95a3" aria-hidden="true">Good</text>
-        <text x="100" y="28" text-anchor="middle" font-size="9" fill="#8b95a3" aria-hidden="true">Drift</text>
-        <text x="41" y="70" text-anchor="middle" font-size="9" fill="#8b95a3" aria-hidden="true">Bad</text>
+        <text x="154" y="70" text-anchor="middle" font-size="9" fill="#8b95a3" aria-hidden="true">Good</text>
+        <text x="100" y="30" text-anchor="middle" font-size="9" fill="#8b95a3" aria-hidden="true">Drift</text>
+        <text x="46" y="70" text-anchor="middle" font-size="9" fill="#8b95a3" aria-hidden="true">Bad</text>
         <g transform="translate(200 0) scale(-1 1)"><g id="needle-rotor" transform="rotate(0 100 100)"><line x1="100" y1="100" x2="34" y2="100" stroke="#e8ebf0" stroke-width="5" stroke-linecap="round"/></g></g>
         <circle cx="100" cy="100" r="7" fill="#e8ebf0"/>
         <text id="needle-text" x="100" y="124" text-anchor="middle" font-size="14" fill="#e8ebf0">--</text>

@@ -185,7 +185,7 @@ What the Kiro phase changed (PRs #19 onward):
 | Working demo link | Yes: <https://arii.github.io/backup/app/> |
 | How Kiro was used | This file and the README's "Built with Kiro" section |
 | Category | Frankenstein |
-| Demo video | An earlier draft render of real footage of the live site (`video/1-backup-main-v18.mp4`) is in [`video/`](video/); it is not the final cut and is not uploaded to YouTube |
+| Demo video | Submitted cut: <https://youtu.be/wo64y94Xm9k>, source in [`video/backup-kiroween-submitted/`](video/backup-kiroween-submitted/). `video/1-backup-main-v18.mp4` is an earlier draft |
 
 ### Demo video outline (about 3 minutes)
 
@@ -212,7 +212,7 @@ Items only the repository owner can do (from issue #30 and the license review):
 - [ ] Check WebGL in your own Chrome (`chrome://gpu`) and open the live app once.
 - [ ] Run a manual test with a real webcam: record good posture, slouch, hear the voice.
 - [ ] Record the demo video voiceover and your own webcam clip, then replace the sample photo footage. See the likeness warning in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-- [ ] Replace the sample photo `id_fail_distant_waist_up.jpg` used by CI and the video with your own or a cleared image.
+- [x] Replace the sample photo used by CI and the video (now a drawn cartoon figure, #65).
 - [ ] Confirm Remotion's free tier covers you, or buy a license.
-- [ ] Submit on Devpost (deadline Dec 4, 2026, 2:00 PM PT) and add the YouTube link.
+- [x] Submit on Devpost and add the YouTube link: [submitted Dec 4, 2026](https://devpost.com/software/backup-posture-to-die-for).
 - [ ] Run a trademark search on "BackUp" before any commercial use.
