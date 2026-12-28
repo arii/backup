@@ -354,6 +354,7 @@ export class PostureStateMachine {
     this.badSince = null;
     this.goodSince = null;
     this.absentSince = null;
+    this.trackedSince = null; // first scored frame since tracking was last lost
     this.chimeAt = null;
     this.voiceAt = null;
     this.goodStateSince = null;
@@ -399,6 +400,7 @@ export class PostureStateMachine {
   update(result, now) {
     if (result.kind === "unreliable") return this.onUnreliable(result, now);
     this.absentSince = null;
+    this.trackedSince ??= now;
     const m = fromZero(result, this.activeZero);
     let zone = zoneOf(m, this.th);
     if (this.baseline !== null) {
@@ -426,7 +428,13 @@ export class PostureStateMachine {
     const sustainingBad = this.badSince !== null && !windowHasGood;
 
     if (BAD_STATES.has(this.state)) return this.updateBad(smoothedGood, now);
-    const tr = this.updateIdle(sustainingBad, smoothedGood, now);
+    let tr = this.updateIdle(sustainingBad, smoothedGood, now);
+    // Tracking is back and no slouch is building: leave UNRELIABLE, even in the
+    // hysteresis band, where neither a good nor a bad window ever fills.
+    if (this.state === State.UNRELIABLE && !sustainingBad && now - this.trackedSince >= this.t.good_confirm_s - EPS) {
+      this.state = State.GOOD;
+      tr = transition(State.GOOD, Nudge.NONE);
+    }
     // Never praise during the bad_sustain_s window where state is still GOOD.
     if (this.state === State.GOOD && this.positive.enabled) return this.maybePositiveChime(now, smoothedGood);
     return tr;
@@ -434,6 +442,7 @@ export class PostureStateMachine {
 
   onUnreliable(result, now) {
     if (result.reason === Reason.NON_FINITE) return transition(this.state, Nudge.NONE);
+    this.trackedSince = null;
     if (result.reason === Reason.NO_POSE) {
       if (this.absentSince === null) this.absentSince = now;
       if (now - this.absentSince >= this.t.no_person_timeout_s - EPS) {
