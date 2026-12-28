@@ -273,6 +273,18 @@ test("low visibility is silent and resets the bad streak", () => {
   assert.equal(out.length, 0);
 });
 
+test("tracking that returns in the hysteresis band leaves unreliable after good_confirm_s", () => {
+  for (const reason of [Reason.LOW_VISIBILITY, Reason.FRAMING_OUT_OF_BAND]) {
+    const sm = machine();
+    run(sm, GOOD, 0, 2);
+    run(sm, unreliable(reason, "x"), 2.1, 3);
+    run(sm, NEUTRAL, 3.1, 3.9);
+    assert.equal(sm.state, State.UNRELIABLE);
+    assert.deepEqual(run(sm, NEUTRAL, 4, 60), []);
+    assert.equal(sm.state, State.GOOD);
+  }
+});
+
 test("no pose times out to no_person and cancels pending voice", () => {
   const sm = machine();
   run(sm, GOOD, 0, 2);
