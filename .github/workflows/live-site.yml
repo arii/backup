@@ -7,12 +7,12 @@ name: live-site
 #
 # It always checks the live site; ci.yml runs the same suite on the candidate
 # build of a pull request before merge (#163).
-# - pushes to main wait until GitHub Pages serves this commit's build (its
-#   landing, privacy and precache.json files match the checkout), then validate
-#   the live site. This replaces a workflow_run trigger on "pages build and
-#   deployment", which never fires: GitHub's built-in Pages workflow does not
-#   start workflow_run chains (#54);
-# - scheduled and manual runs validate the live site as it is.
+#
+# A push to main waits until GitHub Pages serves this commit's build (its
+# landing, privacy and precache.json files match the checkout), then checks it.
+# This replaces a workflow_run trigger on "pages build and deployment", which
+# never fires: GitHub's built-in Pages workflow does not start workflow_run
+# chains (#54). Scheduled and manual runs check the live site as it is.
 on:
   workflow_dispatch:
   schedule:
