@@ -1,6 +1,6 @@
 {
-  "version": "9eac03e6e9a4a6bf",
-  "totalBytes": 33488249,
+  "version": "5990ec735498907c",
+  "totalBytes": 33488747,
   "files": [
     {
       "url": "activity.js",
@@ -84,8 +84,8 @@
     },
     {
       "url": "posture-core.js",
-      "size": 34902,
-      "sha256": "91c6f2fc62c80c383979bff9fa35ec90fefcd27c7f31c7d3aa2683825d782cc2"
+      "size": 35400,
+      "sha256": "f03848976d21af4a006426a283397dbdaa6a7e113e187c3ccfd2b4c666430a31"
     },
     {
       "url": "privacy.js",
