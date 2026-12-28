@@ -80,8 +80,9 @@ jobs:
     needs: browser-core
     # Unknown/failed classification runs E2E; only explicit prose-only PRs skip.
     if: ${{ always() && needs.browser-core.outputs.prose_only != 'true' }}
-    # Serve docs/ locally and run the browser e2e (CSP, vendored files, reflow,
-    # first run) before merge, not only after deploy.
+    # Serve docs/ locally and run the browser e2e before merge, not only after
+    # deploy. The drawn fake camera runs the real MediaPipe and no-WebGL
+    # fallback pipelines on the candidate (#163).
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -92,17 +93,19 @@ jobs:
       - name: Install Playwright Chromium
         timeout-minutes: 8
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.0
           npx playwright install --with-deps chromium
+      - name: Build the fake camera feed
+        run: node scripts/make-fake-camera.mjs person.y4m --seconds 3
       - name: Serve docs/ and run the e2e
-        timeout-minutes: 12
+        timeout-minutes: 15
         run: |
           (cd docs && nohup python3 -m http.server 8123 >/dev/null 2>&1 &)
           for i in $(seq 1 30); do
             curl -fsS -o /dev/null http://127.0.0.1:8123/app/posture-core.js && break
             sleep 1
           done
-          node tests/e2e/live-site.mjs http://127.0.0.1:8123/ "" e2e-report
+          node tests/e2e/live-site.mjs http://127.0.0.1:8123/ "$PWD/person.y4m" e2e-report
       - uses: actions/upload-artifact@v4
         if: always()
         with:

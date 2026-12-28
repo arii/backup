@@ -9,7 +9,7 @@ and it chimes. Keep slouching, and it tells you out loud exactly what is wrong a
 how to fix it. Everything runs on your computer; no video or landmark leaves it.
 
 **Try it: <https://arii.github.io/backup/app/>** (press *Try the demo* if
-you have no camera).
+you have no camera), or [watch the demo video](https://youtu.be/wo64y94Xm9k).
 
 ![The browser app in demo mode on a desktop screen](docs/assets/app-desktop.png)
 

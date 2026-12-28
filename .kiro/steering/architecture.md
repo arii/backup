@@ -53,9 +53,10 @@
   `.fallowrc.json`). Do not export symbols only to test them from nowhere; fallow flags them.
 - New behavior in `posture-core.js` needs a unit, property or golden-timeline test.
 - `tests/e2e/live-site.mjs` is the Playwright end-to-end check (CSP, vendored files,
-  reflow, first run). CI serves `docs/` locally and runs it.
-- CI (`.github/workflows/ci.yml`) runs the node tests, the precache check, the vendored
-  file checksums, the e2e and ShellCheck on every branch.
+  reflow, first run, pose tracking on the drawn fake camera).
+- CI (`.github/workflows/ci.yml`) serves `docs/` and runs the e2e on every pull request,
+  with the precache check, lint, vendored file checksums and ShellCheck. It does not run
+  the node tests: run `npm run check` before pushing. `live-site.yml` checks the deployed site.
 
 ## Safety and claims
 - BackUp is a wellness tool. No copy, spec or code comment may claim to
