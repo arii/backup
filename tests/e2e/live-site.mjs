@@ -1559,6 +1559,20 @@ try {
         cam,
       );
     }
+    // The camera goes away mid-session (unplugged, or its permission withdrawn): the browser ends
+    // the track. The app must say so, not ask the person to sit facing a camera that is gone.
+    await page.evaluate(() => {
+      const [track] = document.getElementById("video").srcObject.getVideoTracks();
+      track.stop();
+      track.dispatchEvent(new Event("ended"));
+    });
+    await page.waitForTimeout(3000);
+    const gone = await ui(page);
+    check(
+      "camera lost: tracking stops, says so and offers another start",
+      gone.overlay !== "none" && /camera/.test(gone.startError),
+      gone,
+    );
     check("webcam mode has no errors", errors.length === 0, errors);
     await page.close();
   }
