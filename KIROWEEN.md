@@ -213,6 +213,6 @@ Items only the repository owner can do (from issue #30 and the license review):
 - [ ] Run a manual test with a real webcam: record good posture, slouch, hear the voice.
 - [x] Demo video with voiceover: [on YouTube](https://youtu.be/wo64y94Xm9k). It shows the app's demo figure, so no webcam clip was needed.
 - [x] Replace the sample photo used by CI and the video (now a drawn cartoon figure, #65).
-- [ ] Confirm Remotion's free tier covers you, or buy a license.
+- [x] Remotion's free tier covers this project (confirmed by the owner, Dec 29, 2026).
 - [x] Submit on Devpost and add the YouTube link: [submitted Dec 4, 2026](https://devpost.com/software/backup-posture-to-die-for).
 - [ ] Run a trademark search on "BackUp" before any commercial use.

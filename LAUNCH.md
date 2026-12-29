@@ -85,4 +85,5 @@ These need the owner's accounts, hardware or voice, so an agent cannot do them. 
   Note any wrong cue, then file it with the Report a bug link.
 - [x] **Demo video.** Narrated Remotion cut [on YouTube](https://youtu.be/wo64y94Xm9k). It shows the app's demo figure, so no webcam clip was needed.
 - [x] **Devpost.** [Submitted Dec 4, 2026](https://devpost.com/software/backup-posture-to-die-for) in the Frankenstein category, with the [video](https://youtu.be/wo64y94Xm9k).
-- [ ] **Legal items** (see `docs/legal-checklist.md`): confirm the Remotion free licence applies to you, run the USPTO search, and book a lawyer review before any payment or store listing.
+- [x] **Remotion licence.** The free licence applies (confirmed by the owner, Dec 29, 2026).
+- [ ] **Legal items** (see `docs/legal-checklist.md`): run the USPTO search and book a lawyer review before any payment or store listing.
