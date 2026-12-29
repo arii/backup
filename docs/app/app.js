@@ -2862,6 +2862,15 @@ async function openCamera() {
   return stream;
 }
 
+/** Unplugged, or its permission withdrawn: the browser ends the track. Say so, instead of
+ *  "no one in view" for good. Our own track.stop() does not fire "ended". */
+function watchCamera(stream) {
+  const gone = new Error("the camera was disconnected");
+  const [track] = stream.getVideoTracks();
+  if (track.readyState === "ended") throw gone; // lost while the model was loading
+  track.addEventListener("ended", () => stopCamera(gone));
+}
+
 $("start-camera").addEventListener("click", async () => {
   ensureAudio(); // inside the click: browsers only allow audio after a gesture
   for (const k of Object.keys(loadMarks)) delete loadMarks[k];
@@ -2927,6 +2936,7 @@ $("start-camera").addEventListener("click", async () => {
     loadSteps.done("start");
     loadSteps.finish();
     $("start-overlay").classList.remove("compact");
+    watchCamera(stream);
     begin("webcam");
   } catch (err) {
     openGate();

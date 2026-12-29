@@ -1541,7 +1541,7 @@ try {
       );
     }
     // The camera goes away mid-session (unplugged, or its permission withdrawn): the browser ends
-    // the track, and the last picture must not keep reading as posture.
+    // the track. The app must say so, not ask the person to sit facing a camera that is gone.
     await page.evaluate(() => {
       const [track] = document.getElementById("video").srcObject.getVideoTracks();
       track.stop();
