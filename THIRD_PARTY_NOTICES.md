@@ -18,7 +18,7 @@ projects' own pages and should be re-checked before commercial use.
 
 | Component | License | Notes |
 |---|---|---|
-| Remotion 4 (`video/`) | [Remotion License](https://www.remotion.dev/docs/license) | Free for individuals and small companies, paid above a size threshold. The owner must confirm the free tier applies before publishing the rendered video. |
+| Remotion 4 (`video/`) | [Remotion License](https://www.remotion.dev/docs/license) | Free for individuals and small companies, paid above a size threshold. The owner confirmed on Dec 29, 2026 that the free tier applies. |
 
 **Fake camera.** The CI and demo-video fake camera feed is a cartoon figure drawn by
 `scripts/make-fake-camera.mjs`. It contains no photo and no real person's likeness.
