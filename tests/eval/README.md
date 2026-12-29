@@ -153,13 +153,12 @@ To record real sessions, save the landmarks the app already computes. Do not sav
 
 Two ways to run it, same comparison (`compare` in `gate.mjs`):
 
-- **Unit test, always on.** `tests/js/eval-baseline.test.mjs` runs the eval and fails if any number is below
-  `baseline.json`. The `browser-core` CI job runs every `tests/js` test on every pull request, so this is the gate
-  that is active today. The eval takes under a second.
-- **Path-triggered CI job, pending.** `node scripts/eval-accuracy.mjs --ci` skips a pull request that touches no
-  scoring or eval file and fails otherwise like the test. The workflow job that calls it needs a token with the
-  `workflow` scope to push, which was not available when this was written; the job to add to
-  `.github/workflows/ci.yml` is in the pull request description. Until it is added the script still works locally.
+- **Unit test, always on locally.** `tests/js/eval-baseline.test.mjs` runs the eval and fails if any number is below
+  `baseline.json`.
+- **Path-triggered CI job.** The `accuracy-eval` job in `.github/workflows/ci.yml` runs
+  `node scripts/eval-accuracy.mjs --ci`, which skips a pull request that touches no scoring or eval file and fails
+  otherwise like the test. It also checks that the synthetic data is current
+  (`node scripts/gen-eval-data.mjs --check`). The eval takes under a second.
 
 What the gate compares and when `--ci` runs:
 
