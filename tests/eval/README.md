@@ -155,10 +155,10 @@ Two ways to run it, same comparison (`compare` in `gate.mjs`):
 
 - **Unit test, always on locally.** `tests/js/eval-baseline.test.mjs` runs the eval and fails if any number is below
   `baseline.json`.
-- **Path-triggered CI job.** The `accuracy-eval` job in `.github/workflows/ci.yml` runs
-  `node scripts/eval-accuracy.mjs --ci`, which skips a pull request that touches no scoring or eval file and fails
-  otherwise like the test. It also checks that the synthetic data is current
-  (`node scripts/gen-eval-data.mjs --check`). The eval takes under a second.
+- **Path-triggered CI gate.** The `browser-core` job in `.github/workflows/ci.yml` calls
+  `scripts/ci-prose-only.mjs`, which runs `node scripts/eval-accuracy.mjs --ci`: it skips a pull request that
+  touches no scoring or eval file and fails otherwise like the test. It also checks that the synthetic data is
+  current (`node scripts/gen-eval-data.mjs --check`). The eval takes under a second.
 
 What the gate compares and when `--ci` runs:
 
