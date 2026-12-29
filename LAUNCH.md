@@ -73,7 +73,7 @@ These need the owner's accounts, hardware or voice, so an agent cannot do them. 
 
 - [x] **Default branch** is `main` (verified 2026-11-23 with `gh repo view`) (Settings, Branches). Check that the repo home page shows the BackUp README and LICENSE.
 - [ ] **WebGL in your Chrome** (best accuracy; without it the app uses a simpler fallback): `chrome://settings/system`, turn on "Use graphics acceleration when available", relaunch, then check `chrome://gpu` says "WebGL: Hardware accelerated".
-- [ ] **Manual webcam test with a real person.** CI only uses a drawn figure. Open [the app](https://arii.github.io/backup/app/) and:
+- [ ] **Manual webcam test with a real person.** CI runs steps 1 to 5 with a drawn figure, so what's left to judge is a real body, room, light and sound. Open [the app](https://arii.github.io/backup/app/) and:
   1. Click Start, accept the notice, allow the camera. Expect the badge to leave "no one in view" and the fps and angle readouts to move.
   2. Sit upright for 30 seconds. Expect "good posture" and no reminder.
   3. Lean your head forward and hold. Expect a chime, then a spoken cue about your head within a few seconds.

@@ -7,11 +7,12 @@
 // from shapes in this file, so no photo of a real person is involved. No
 // dependencies and no ffmpeg: pure Node.
 //
-//   node scripts/make-fake-camera.mjs <out.y4m> [--tilt-after SECONDS] [--seconds N]
+//   node scripts/make-fake-camera.mjs <out.y4m> [--tilt-after SECONDS] [--away-after SECONDS] [--seconds N]
 //
 // Default: 3 s of an upright figure. With --tilt-after 5 --seconds 12 the
 // figure leans 12 degrees (head and shoulders drift sideways) after 5 s, so
-// the app has something to say. Chromium loops the file.
+// the app has something to say. --away-after leaves an empty room from then
+// on. Chromium loops the file.
 
 import { writeFileSync } from "node:fs";
 
@@ -26,6 +27,7 @@ const opt = (name, dflt) => {
 };
 const seconds = opt("--seconds", 3);
 const tiltAfter = opt("--tilt-after", Infinity);
+const awayAfter = opt("--away-after", Infinity);
 
 const ZOOM = 0.7;
 const SKIN = [224, 172, 135],
@@ -62,7 +64,7 @@ function figure(x, y) {
   return null;
 }
 
-function renderFrame(tiltDeg) {
+function renderFrame(tiltDeg, person = true) {
   const a = (tiltDeg * Math.PI) / 180,
     ca = Math.cos(a),
     sa = Math.sin(a);
@@ -85,7 +87,7 @@ function renderFrame(tiltDeg) {
           const fx = px + x * ca + y * sa,
             fy = py - x * sa + y * ca;
           // shrink the figure so the shoulders span about a third of the picture
-          const c = figure(240 + (fx - 240) / ZOOM, 520 + (fy - 470) / ZOOM) ?? WALL;
+          const c = (person && figure(240 + (fx - 240) / ZOOM, 520 + (fy - 470) / ZOOM)) || WALL;
           r += c[0];
           g += c[1];
           b += c[2];
@@ -107,7 +109,11 @@ function renderFrame(tiltDeg) {
 
 const upright = renderFrame(0);
 const tilted = Number.isFinite(tiltAfter) ? renderFrame(12) : null;
+const empty = Number.isFinite(awayAfter) ? renderFrame(0, false) : null;
 const parts = [Buffer.from(`YUV4MPEG2 W${W} H${H} F${FPS}:1 Ip A1:1 C420jpeg\n`)];
-for (let f = 0; f < seconds * FPS; f++) parts.push(tilted && f / FPS >= tiltAfter ? tilted : upright);
+for (let f = 0; f < seconds * FPS; f++) {
+  const t = f / FPS;
+  parts.push(empty && t >= awayAfter ? empty : tilted && t >= tiltAfter ? tilted : upright);
+}
 writeFileSync(out, Buffer.concat(parts));
 console.log(`wrote ${out}: ${W}x${H}, ${seconds}s`);
