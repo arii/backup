@@ -47,6 +47,12 @@ jobs:
           node scripts/gen-precache.mjs
           git add docs/app/voice docs/app/precache.json docs/app/sw.js docs/privacy.html README.md
           if git diff --cached --quiet; then echo "clips unchanged"; exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "Render voice clips with Kokoro-82M"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Render voice clips with Kokoro-82M"
+          # The branch may have moved while the clips rendered: put this commit on top of it.
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
           git push
