@@ -15,6 +15,9 @@
 //    the real tasks-vision bundle, WASM and pose model load from app/vendor/ and
 //    detectForVideo finds the person (metrics shown, any state except "no one
 //    in view"), and the person - who is standing upright - gets no reminder.
+// 3d. Webcam mode with a figure that sits, leans and leaves: Save my posture on real
+//    detections, a reminder, "no one in view", recovery, and the saved posture after a reload.
+// 3e. No camera, and a camera the browser itself refuses: each gets its own message and the demo.
 // 4. Webcam mode with WebGL blocked on every canvas type: the app explains how
 //    to turn it on, still starts the camera on the MoveNet WASM fallback, shows
 //    the reduced accuracy notice and does not throw. (--disable-3d-apis
@@ -41,10 +44,13 @@
 //    every scenario already asserts are empty.
 // Screenshots and a JSON report go to <out-dir> (uploaded as an artifact).
 
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import https from "node:https";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const [base = "https://arii.github.io/backup/", y4m, outDir = "live-site-report"] = process.argv.slice(2);
@@ -1241,8 +1247,11 @@ try {
   {
     const { page, errors } = await newPage(browser);
     await page.addInitScript(() => {
-      navigator.mediaDevices.getUserMedia = () =>
-        Promise.reject(Object.assign(new Error("Permission denied"), { name: "NotAllowedError" }));
+      // Refuse once, then hand over the real (fake) camera, as when the person allows it and tries again.
+      const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      let asked = 0;
+      navigator.mediaDevices.getUserMedia = (c) =>
+        asked++ ? real(c) : Promise.reject(Object.assign(new Error("Permission denied"), { name: "NotAllowedError" }));
     });
     await page.goto(`${base}app/${bust}`);
     check(
@@ -1259,6 +1268,16 @@ try {
     );
     check("not working (blocked camera): no page errors", errors.length === 0, errors);
     await page.screenshot({ path: path.join(outDir, "app-setup-ok.png") });
+    await page.click("#start-camera"); // now "Try again"
+    await page
+      .waitForFunction(() => document.body.dataset.source === "webcam", null, { timeout: 90000 })
+      .catch(() => {});
+    const retried = await ui(page);
+    check(
+      "blocked camera: Try again starts tracking once the camera is allowed",
+      retried.source === "webcam" && retried.overlay === "none" && retried.startError === "",
+      retried,
+    );
     check("not working: no page errors", errors.length === 0, errors);
     await page.close();
   }
@@ -1632,6 +1651,109 @@ try {
     check("live preview: at 320 px the video is in view while the model loads", inView);
     await page.close();
   }
+  // 3d. The manual webcam test in LAUNCH.md, with the drawn figure: 12 s upright, 8 s leaning, 5 s
+  // out of frame, looped. A separate browser, since the feed is per launch.
+  {
+    const dir = mkdtempSync(path.join(tmpdir(), "backup-e2e-"));
+    const feed = path.join(dir, "moving.y4m");
+    const maker = fileURLToPath(new URL("../../scripts/make-fake-camera.mjs", import.meta.url));
+    execFileSync("node", [maker, feed, "--seconds", "25", "--tilt-after", "12", "--away-after", "20"]);
+    const moving = await chromium.launch({
+      args: [
+        "--use-fake-ui-for-media-stream",
+        "--use-fake-device-for-media-stream",
+        `--use-file-for-fake-video-capture=${feed}`,
+      ],
+    });
+    try {
+      const { page, errors } = await newPage(moving);
+      const sent = [];
+      page.on("request", (r) => {
+        if (r.method() !== "GET") sent.push(`${r.method()} ${r.url()}`);
+      });
+      const badge = (text) =>
+        page
+          .waitForFunction((t) => document.getElementById("state-badge").textContent === t, text, { timeout: 45000 })
+          .then(() => true)
+          .catch(() => false);
+      const saved = () =>
+        page.evaluate(() => JSON.parse(localStorage.getItem("posture-guard:v1"))?.calibration?.good ?? null);
+      await page.goto(`${base}app/${bust}`);
+      await page.click("#start-camera");
+      check("moving figure: leaving the picture reads no one in view", await badge("no one in view"), await ui(page));
+      // The figure is back and upright for the next 12 s: long enough to save a posture (3 s).
+      check("moving figure: coming back reads good posture", await badge("good posture"), await ui(page));
+      const before = Number((await ui(page)).reminders);
+      await page.click("#row-posture");
+      await page
+        .waitForFunction(() => /Posture saved/.test(document.getElementById("banner").textContent), null, {
+          timeout: 8000,
+        })
+        .catch(() => {});
+      const posture = await saved();
+      check("moving figure: Save my posture stores a posture measured from the camera", posture !== null, posture);
+      const leaning = await badge("sit up");
+      const cue = await page.evaluate(() => document.getElementById("banner").textContent);
+      const lean = await ui(page);
+      check(
+        "moving figure: leaning gets one reminder with a short cue",
+        leaning &&
+          Number(lean.reminders) === before + 1 &&
+          /^(Tuck your chin|Level your head|Level your shoulders|Sit up straight|Sit up)$/.test(cue),
+        { ...lean, before, cue },
+      );
+      await page.screenshot({ path: path.join(outDir, "webcam-leaning.png") });
+      const left = await badge("no one in view");
+      check("moving figure: tracking recovers after it leaves again", left && (await badge("good posture")));
+      check("moving figure: nothing is sent while tracking", sent.length === 0, sent);
+      await page.reload();
+      check(
+        "moving figure: the saved posture survives a reload",
+        JSON.stringify(await saved()) === JSON.stringify(posture),
+      );
+      check("moving figure: no page errors", errors.length === 0, errors);
+      await page.close();
+    } finally {
+      await moving.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // 3e. Real browser answers, not stubs: no camera connected, and a refused permission.
+  for (const { name, flags, message } of [
+    {
+      name: "no camera",
+      flags: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream=device-count=0"],
+      message: /^No camera found\./,
+    },
+    {
+      name: "refused camera",
+      flags: ["--use-fake-ui-for-media-stream=deny", "--use-fake-device-for-media-stream"],
+      message: /^Camera permission denied\./,
+    },
+  ]) {
+    const other = await chromium.launch({ args: flags });
+    try {
+      const { page, errors } = await newPage(other);
+      await page.goto(`${base}app/${bust}`);
+      await page.click("#start-camera");
+      await page
+        .waitForFunction(() => document.getElementById("start-error").textContent !== "", null, { timeout: 30000 })
+        .catch(() => {});
+      const stopped = await ui(page);
+      check(`${name}: says what is wrong`, message.test(stopped.startError), stopped);
+      await page.click("#start-demo");
+      await page
+        .waitForFunction(() => document.body.dataset.source === "demo", null, { timeout: 10000 })
+        .catch(() => {});
+      check(`${name}: the demo still starts`, (await ui(page)).source === "demo");
+      check(`${name}: no page errors`, errors.length === 0, errors);
+      await page.close();
+    } finally {
+      await other.close();
+    }
+  }
+
   // 4. No WebGL: a separate browser, since the flag is per launch.
   {
     const noGL = await chromium.launch({
