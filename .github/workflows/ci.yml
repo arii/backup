@@ -35,6 +35,28 @@ jobs:
       - name: Offline precache list is current
         run: node scripts/gen-precache.mjs --check
 
+  eval-accuracy:
+    # Path-triggered accuracy gate (issue #113): on a pull request the eval runs only when a
+    # scoring or eval file changed (tests/eval/gate.mjs EVAL_TRIGGER_PATHS); on main it always
+    # runs. Fails when any precision or recall drops below tests/eval/baseline.json.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Synthetic eval data is current
+        run: node scripts/gen-eval-data.mjs --check
+      - name: Accuracy eval gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/eval-accuracy.mjs --ci
+
   lint:
     # Biome lint and format, and fallow dead-code (config: biome.json, .fallowrc.json).
     runs-on: ubuntu-latest
